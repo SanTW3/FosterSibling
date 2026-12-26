@@ -1,0 +1,127 @@
+# SM_SawTv - Retro CRT television centered at origin, facing -X
+# Dimensions target: ~0.90 m (Y) x 0.72 m (Z) x 0.55 m (X)
+# Total bbox: X [-0.28..0.28] (0.55 m), Y [-0.45..0.45] (0.89 m), Z [-0.36..0.43] (0.79 m incl. antenna; cabinet 0.64 m)
+
+# 1. Main body casing (M_TvBody)
+_cab = box(0.30, 0.89, 0.58, at=(-0.07, 0, -0.01)) | bevel("all", 0.016, 2)
+
+# Tapered rear CRT housing (loft along Z, rotate +90 around Y -> extends +X)
+_rear_taper = loft([
+  (0.00, [(-0.25, -0.39), (0.25, -0.39), (0.25, 0.39), (-0.25, 0.39)]),
+  (0.10, [(-0.22, -0.35), (0.22, -0.35), (0.22, 0.35), (-0.22, 0.35)]),
+  (0.18, [(-0.17, -0.26), (0.17, -0.26), (0.17, 0.26), (-0.17, 0.26)])
+]) | rot(0, 90, 0) | move(0.06, 0, -0.01)
+
+_rear_cap = box(0.06, 0.26, 0.20, at=(0.245, 0, -0.01)) | bevel("all", 0.014, 2)
+
+# 4 stubby feet overlapping into cabinet bottom (-0.30)
+_feet = [
+  cone(0.028, 0.044, 0.075, segs=18, z0=-0.36, at=(fx, fy, 0))
+  for (fx, fy) in [(-0.15, -0.35), (-0.15, 0.35), (0.01, -0.35), (0.01, 0.35)]
+]
+
+# Subtle ventilation slots on left/right sides and upper/lower rear face
+_side_vents_pos = [
+  box(0.14, 0.020, 0.014, at=(-0.02, 0.445, -0.14 + i * 0.048))
+  for i in range(6)
+]
+_side_vents_neg = [
+  box(0.14, 0.020, 0.014, at=(-0.02, -0.445, -0.14 + i * 0.048))
+  for i in range(6)
+]
+_rear_vents_top = [
+  box(0.06, 0.018, 0.07, at=(0.232, -0.18 + i * 0.045, 0.12))
+  for i in range(9)
+]
+_rear_vents_bot = [
+  box(0.06, 0.018, 0.055, at=(0.232, -0.18 + i * 0.045, -0.15))
+  for i in range(9)
+]
+
+# Screen cavity cutout from cabinet front (leaves room for unified tv_bezel liner)
+_scr_cut = box(0.11, 0.60, 0.45, at=(-0.205, 0.105, 0.0))
+
+tv_body = (
+  _cab
+  | add(_rear_taper)
+  | add(_rear_cap)
+  | add(_feet)
+  | cut(_side_vents_pos)
+  | cut(_side_vents_neg)
+  | cut(_rear_vents_top)
+  | cut(_rear_vents_bot)
+  | cut(_scr_cut)
+  | mat("M_TvBody", color=(0.28, 0.245, 0.215), roughness=0.72, metallic=0.0)
+  | smooth(35)
+)
+
+# 2. Front screen bezel + solid recessed screen cavity back + speaker grille (M_TvBezel)
+# Single connected solid: runs from X=-0.255 back to X=-0.175
+_bezel_outer = box(0.080, 0.87, 0.555, at=(-0.215, 0, -0.01)) | bevel("all", 0.010, 2)
+# Screen cavity cut from X=-0.265 to X=-0.195 (0.060 m deep recess; solid back wall remains at -0.195..-0.175)
+_bezel_hole = box(0.070, 0.57, 0.42, at=(-0.230, 0.105, 0.0)) | bevel("all", 0.012, 1)
+_bezel_inner_lip = box(0.046, 0.595, 0.445, at=(-0.255, 0.105, 0.0)) | bevel("all", 0.010, 1)
+
+# Control panel recessed strip on right side (-Y when facing TV from -X)
+_ctrl_recess = box(0.014, 0.19, 0.45, at=(-0.252, -0.32, -0.01))
+# Horizontal speaker grille grooves on lower half of right control panel
+_spk_slots = [
+  box(0.028, 0.15, 0.012, at=(-0.247, -0.32, -0.20 + i * 0.026))
+  for i in range(6)
+]
+# Tiny badge lip under screen center
+_badge_strip = box(0.012, 0.12, 0.018, at=(-0.254, 0.105, -0.246))
+
+tv_bezel = (
+  _bezel_outer
+  | cut(_bezel_hole)
+  | cut(_bezel_inner_lip)
+  | cut(_ctrl_recess)
+  | cut(_spk_slots)
+  | add(_badge_strip)
+  | mat("M_TvBezel", color=(0.085, 0.085, 0.095), roughness=0.56, metallic=0.05)
+  | smooth(30)
+)
+
+# 3. Metallic rotary knobs, power button, and rabbit-ear antenna (M_TvMetal)
+# Upper channel knob at Y=-0.32, Z=0.125
+_k1_base = cyl(0.044, 0.022, segs=24, axis="x", at=(-0.245, -0.32, 0.125))
+_k1_cap = cyl(0.033, 0.026, segs=20, axis="x", at=(-0.259, -0.32, 0.125))
+_k1_bar = box(0.016, 0.011, 0.058, at=(0, 0, 0)) | rot(25, 0, 0) | move(-0.267, -0.32, 0.125)
+tv_knob_channel = (
+  _k1_base | add(_k1_cap) | add(_k1_bar)
+  | mat("M_TvMetal", color=(0.68, 0.65, 0.59), metallic=0.88, roughness=0.28)
+  | smooth(30)
+)
+
+# Lower volume knob at Y=-0.32, Z=0.025
+_k2_base = cyl(0.034, 0.020, segs=24, axis="x", at=(-0.245, -0.32, 0.025))
+_k2_cap = cyl(0.025, 0.024, segs=20, axis="x", at=(-0.258, -0.32, 0.025))
+_k2_bar = box(0.014, 0.009, 0.044, at=(0, 0, 0)) | rot(-35, 0, 0) | move(-0.265, -0.32, 0.025)
+tv_knob_volume = (
+  _k2_base | add(_k2_cap) | add(_k2_bar)
+  | mat("M_TvMetal", color=(0.68, 0.65, 0.59), metallic=0.88, roughness=0.28)
+  | smooth(30)
+)
+
+# Small power button toggle at Y=-0.32, Z=-0.038
+_pwr_ring = cyl(0.016, 0.016, segs=16, axis="x", at=(-0.246, -0.32, -0.038))
+_pwr_btn = cyl(0.010, 0.024, segs=16, axis="x", at=(-0.254, -0.32, -0.038))
+tv_power_btn = (
+  _pwr_ring | add(_pwr_btn)
+  | mat("M_TvMetal", color=(0.68, 0.65, 0.59), metallic=0.88, roughness=0.28)
+  | smooth(30)
+)
+
+# V-shaped rabbit-ear antenna mounted on top rear of cabinet (X=0.03, Z=0.28)
+_ant_base = cyl(0.042, 0.040, segs=20, z0=0.265, at=(0.03, 0, 0))
+_ant_collar = box(0.045, 0.078, 0.028, at=(0.03, 0, 0.295)) | bevel("all", 0.006, 1)
+_rod_l = tube([(0.03, 0.022, 0.295), (0.045, 0.14, 0.36), (0.06, 0.23, 0.415)], r=0.0045, segs=12)
+_rod_r = tube([(0.03, -0.022, 0.295), (0.045, -0.14, 0.36), (0.06, -0.23, 0.415)], r=0.0045, segs=12)
+_tip_l = sphere(0.011, segs=14, at=(0.06, 0.23, 0.415))
+_tip_r = sphere(0.011, segs=14, at=(0.06, -0.23, 0.415))
+tv_antenna = (
+  _ant_base | add(_ant_collar) | add(_rod_l) | add(_rod_r) | add(_tip_l) | add(_tip_r)
+  | mat("M_TvMetal", color=(0.68, 0.65, 0.59), metallic=0.88, roughness=0.28)
+  | smooth(35)
+)

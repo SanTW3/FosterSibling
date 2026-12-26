@@ -1,0 +1,113 @@
+# SM_StudioMic — Floor-standing condenser studio microphone
+# Z-up, meters, grounded strictly at Z = 0.0, total height ~1.52 m, facing +X
+# Materials: M_MicMetal, M_MicAccent
+
+# --- 1. Heavy round weighted base grounded strictly at Z = 0.0 ---
+mic_base = revolve([
+    (0.0,   0.000),
+    (0.165, 0.000),
+    (0.165, 0.016),
+    (0.150, 0.030),
+    (0.075, 0.044),
+    (0.040, 0.052),
+    (0.032, 0.074),
+    (0.0,   0.074)
+], segs=28) | mat("M_MicMetal", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+
+mic_base_ring = torus(0.158, 0.005, segs=28, rings=8) | move(0.0, 0.0, 0.018)
+  | mat("M_MicAccent", color=(0.86, 0.56, 0.18), metallic=0.88, roughness=0.26)
+
+# --- 2. Vertical telescoping stand tube + tightening collars ---
+mic_shaft_lower = cyl(0.015, 0.78, segs=18, z0=0.05)
+  | mat("M_MicMetal", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+
+mic_clutch_mid = cyl(0.024, 0.056, segs=18, z0=0.79)
+  | bevel(top_rim, 0.004, 1)
+  | bevel(bottom_rim, 0.004, 1)
+  | mat("M_MicMetal", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+
+mic_clutch_mid_accent = torus(0.0245, 0.004, segs=20, rings=8) | move(0.0, 0.0, 0.818)
+  | mat("M_MicAccent", color=(0.86, 0.56, 0.18), metallic=0.88, roughness=0.26)
+
+mic_shaft_upper = cyl(0.011, 0.44, segs=16, z0=0.82)
+  | mat("M_MicMetal", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+
+# --- 3. Top swivel clamp + angled boom/mount bracket ---
+mic_top_clamp = cyl(0.020, 0.048, segs=16, z0=1.225)
+  | add(cyl(0.014, 0.056, segs=14, axis=y, at=(0.0, 0.028, 1.249)))
+  | add(box(0.018, 0.014, 0.036, at=(0.0, 0.054, 1.249)) | bevel(all, 0.003, 1))
+  | mat("M_MicMetal", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+
+mic_boom_arm = tube([(0.0, 0.0, 1.249), (0.042, 0.0, 1.275), (0.085, 0.0, 1.295)], r=0.010)
+  | add(cyl(0.018, 0.024, segs=16, z0=1.283, at=(0.085, 0.0, 0.0)))
+  | mat("M_MicMetal", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+
+# Shock mount cradle rings & struts connecting mic barrel cleanly to boom arm
+mic_shock_mount = torus(0.050, 0.0045, segs=24, rings=8) | move(0.085, 0.0, 1.335)
+  | add(torus(0.050, 0.0045, segs=24, rings=8) | move(0.085, 0.0, 1.392))
+  | add(cyl(0.004, 0.068, segs=8, z0=1.328, at=(0.085 + 0.050, 0.0, 0.0)))
+  | add(cyl(0.004, 0.068, segs=8, z0=1.328, at=(0.085 - 0.050, 0.0, 0.0)))
+  | add(cyl(0.004, 0.068, segs=8, z0=1.328, at=(0.085,  0.050, 0.0)))
+  | add(cyl(0.004, 0.068, segs=8, z0=1.328, at=(0.085, -0.050, 0.0)))
+  | add(tube([(0.085, 0.0, 1.295), (0.085, 0.050, 1.318), (0.085, 0.050, 1.335)], r=0.005))
+  | add(tube([(0.085, 0.0, 1.295), (0.085, -0.050, 1.318), (0.085, -0.050, 1.335)], r=0.005))
+  | add(cyl(0.0035, 0.100, segs=8, axis=x, at=(0.085, 0.0, 1.363)))
+  | add(cyl(0.0035, 0.100, segs=8, axis=y, at=(0.085, 0.0, 1.363)))
+  | mat("M_MicMetal", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+
+# --- 4. Condenser mic body + capsule grille head (Z: 1.300..1.520 m) ---
+mic_body = cyl(0.029, 0.115, segs=24, z0=1.300, at=(0.085, 0.0, 0.0))
+  | bevel(bottom_rim, 0.005, 1)
+  | add(cyl(0.013, 0.036, segs=14, z0=1.270, at=(0.085, 0.0, 0.0)))
+  | mat("M_MicMetal", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+
+mic_collar_accent = torus(0.030, 0.005, segs=24, rings=8) | move(0.085, 0.0, 1.415)
+  | mat("M_MicAccent", color=(0.86, 0.56, 0.18), metallic=0.88, roughness=0.26)
+
+mic_base_collar = torus(0.029, 0.004, segs=24, rings=8) | move(0.085, 0.0, 1.312)
+  | mat("M_MicAccent", color=(0.86, 0.56, 0.18), metallic=0.88, roughness=0.26)
+
+mic_grille = revolve([
+    (0.0,    1.412),
+    (0.0295, 1.412),
+    (0.0320, 1.426),
+    (0.0305, 1.434),
+    (0.0325, 1.446),
+    (0.0305, 1.454),
+    (0.0325, 1.466),
+    (0.0305, 1.474),
+    (0.0315, 1.488),
+    (0.0260, 1.504),
+    (0.0160, 1.515),
+    (0.0,    1.520)
+], segs=24) | move(0.085, 0.0, 0.0) | mat("M_MicMetal", color=(0.30, 0.32, 0.36), metallic=0.88, roughness=0.30)
+
+# --- 5. Circular pop-filter ring on short gooseneck arm in front (+X) ---
+mic_gooseneck_clamp = cyl(0.019, 0.036, segs=16, z0=1.155)
+  | mat("M_MicMetal", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+
+mic_gooseneck = tube([
+    (0.008, 0.0, 1.173),
+    (0.085, 0.048, 1.185),
+    (0.165, 0.042, 1.248),
+    (0.205, 0.014, 1.325),
+    (0.212, 0.0, 1.380)
+], r=0.0055) | mat("M_MicMetal", color=(0.16, 0.17, 0.19), metallic=0.80, roughness=0.38)
+
+mic_pop_rim = torus(0.068, 0.0065, segs=28, rings=10) | rot(0, 90, 0) | move(0.212, 0.0, 1.448)
+  | mat("M_MicAccent", color=(0.86, 0.56, 0.18), metallic=0.88, roughness=0.26)
+
+mic_pop_screen = cyl(0.064, 0.004, segs=28, axis=x, at=(0.212, 0.0, 1.448))
+  | mat("M_MicMetal", color=(0.08, 0.09, 0.10), metallic=0.25, roughness=0.82)
+
+# --- 6. Chunky XLR cable routing cleanly down alongside stand shaft to base ---
+mic_cable = tube([
+    (0.085, 0.0, 1.275),
+    (0.062, -0.030, 1.18),
+    (0.024, -0.028, 0.96),
+    (0.016, -0.038, 0.818),
+    (0.022, -0.022, 0.62),
+    (0.024, -0.020, 0.28),
+    (0.058, -0.036, 0.055),
+    (0.125, -0.022, 0.028)
+], r=0.006) | mat("M_MicMetal", color=(0.09, 0.09, 0.10), metallic=0.10, roughness=0.72)

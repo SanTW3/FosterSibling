@@ -1,0 +1,143 @@
+# Flintlock Dueling Pistol (meters, Z-up, barrel along +X, grip near origin)
+smooth(38)
+
+def ell_pts(rx, ry, n=20) = [(rx * cos(2*pi*i/n), ry * sin(2*pi*i/n)) for i in range(n)]
+
+# --- Steel Barrel (octagonal breech + tapered round barrel + hollow bore + tang) ---
+_barrel_prof = [
+  (0.000, 0.000),
+  (0.0112, 0.000),
+  (0.0112, 0.008),
+  (0.0102, 0.010),
+  (0.0100, 0.088),
+  (0.0114, 0.091),
+  (0.0114, 0.095),
+  (0.0098, 0.098),
+  (0.0084, 0.232),
+  (0.0096, 0.236),
+  (0.0096, 0.242),
+  (0.0086, 0.244),
+  (0.0054, 0.244),
+  (0.0050, 0.239),
+  (0.0050, 0.165),
+  (0.000, 0.162)
+]
+_round_barrel = revolve(_barrel_prof, segs=28) | rot(0, 90, 0) | move(0.008, 0, 0.038)
+_oct_breech = cyl(0.0124, 0.086, segs=8, axis=x) | rot(22.5, 0, 0) | move(0.051, 0, 0.038)
+
+# Breech plug tang seated flush onto curved wrist
+_tang = extrude2d([
+  (-0.020, 0.026), (-0.006, 0.033), (0.014, 0.038),
+  (0.014, 0.0475), (-0.004, 0.039), (-0.020, 0.031)
+], -0.0052, 0.0052) | rot(90, 0, 0) | bevel("all", 0.001, 1)
+
+pistol_barrel = _round_barrel | add(_oct_breech) | add(_tang) | cut(cyl(0.0050, 0.090, segs=20, axis=x) | move(0.215, 0, 0.038)) | mat("M_DuelSteel", color=(0.24, 0.26, 0.29), metallic=0.85, roughness=0.32) | smooth(32)
+
+# --- Carved walnut wood stock (fore-end + breech body + curved grip) ---
+_fp0 = [(0.000, -0.0142), (0.008, -0.0138), (0.016, -0.0118), (0.0215, -0.0072), (0.024, 0.000), (0.0215, 0.0072), (0.016, 0.0118), (0.008, 0.0138), (0.000, 0.0142)]
+_fp1 = [(0.000, -0.0130), (0.007, -0.0126), (0.014, -0.0106), (0.0195, -0.0065), (0.022, 0.000), (0.0195, 0.0065), (0.014, 0.0106), (0.007, 0.0126), (0.000, 0.0130)]
+_fp2 = [(0.000, -0.0112), (0.006, -0.0108), (0.012, -0.0090), (0.0168, -0.0056), (0.019, 0.000), (0.0168, 0.0056), (0.012, 0.0090), (0.006, 0.0108), (0.000, 0.0112)]
+_fp3 = [(0.000, -0.0090), (0.005, -0.0086), (0.0098, -0.0070), (0.0138, -0.0042), (0.0156, 0.000), (0.0138, 0.0042), (0.0098, 0.0070), (0.005, 0.0086), (0.000, 0.0090)]
+
+_fore = loft([
+  (0.004, _fp0),
+  (0.088, _fp1),
+  (0.158, _fp2),
+  (0.205, _fp3)
+]) | rot(0, 90, 0) | move(0, 0, 0.036)
+
+_grip_path = bezier([
+  (0.032, 0.0, 0.025),
+  (0.004, 0.0, 0.025),
+  (-0.020, 0.0, 0.012),
+  (-0.034, 0.0, -0.018),
+  (-0.044, 0.0, -0.047)
+], segs=22)
+_grip_body = sweep(ell_pts(0.0138, 0.0165, 18), _grip_path, scale_end=1.16)
+
+_breech_wood = box(0.072, 0.0282, 0.025) | move(0.036, 0, 0.024) | bevel("all", 0.004, 2)
+
+pistol_stock = _breech_wood | add(_fore) | add(_grip_body) | cut(cyl(0.0108, 0.24, segs=24, axis=x) | move(0.125, 0, 0.038)) | mat("M_DuelWood", color=(0.32, 0.17, 0.08), roughness=0.65) | smooth(45)
+
+# --- Wooden Ramrod nested beneath fore-end (clear of trigger guard) ---
+pistol_ramrod = cyl(0.0026, 0.145, segs=12, axis=x) | move(0.160, 0, 0.0138) | mat("M_DuelWood", color=(0.32, 0.17, 0.08), roughness=0.65)
+
+# --- Brass fittings (distinct watertight parts) ---
+_pommel_cup = sphere(0.0215, segs=22, rings=14) | scale(1.16, 0.88, 0.62) | rot(0, -18, 0) | move(-0.044, 0, -0.048)
+_pommel_rim = torus(0.0165, 0.0032, segs=22, rings=10) | scale(1.12, 0.88, 1.0) | rot(0, -18, 0) | move(-0.043, 0, -0.043)
+_pommel_stud = sphere(0.0052, segs=14, rings=8) | move(-0.048, 0, -0.060)
+pistol_pommel = _pommel_cup | add(_pommel_rim) | add(_pommel_stud) | mat("M_DuelBrass", color=(0.78, 0.58, 0.22), metallic=0.82, roughness=0.28) | smooth(40)
+
+_b1_out = loft([(-0.0055, ell_pts(0.0188, 0.0138, 22)), (0.0055, ell_pts(0.0188, 0.0138, 22))]) | rot(0, 90, 0) | move(0.116, 0, 0.0305)
+_b1_in  = loft([(-0.0075, ell_pts(0.0166, 0.0116, 22)), (0.0075, ell_pts(0.0166, 0.0116, 22))]) | rot(0, 90, 0) | move(0.116, 0, 0.0305)
+pistol_band_rear = _b1_out | cut(_b1_in) | mat("M_DuelBrass", color=(0.78, 0.58, 0.22), metallic=0.82, roughness=0.28) | smooth(40)
+
+_b2_out = loft([(-0.0050, ell_pts(0.0168, 0.0118, 22)), (0.0050, ell_pts(0.0168, 0.0118, 22))]) | rot(0, 90, 0) | move(0.186, 0, 0.0315)
+_b2_in  = loft([(-0.0070, ell_pts(0.0146, 0.0096, 22)), (0.0070, ell_pts(0.0146, 0.0096, 22))]) | rot(0, 90, 0) | move(0.186, 0, 0.0315)
+pistol_band_front = _b2_out | cut(_b2_in) | mat("M_DuelBrass", color=(0.78, 0.58, 0.22), metallic=0.82, roughness=0.28) | smooth(40)
+
+_nose_outer = loft([(-0.004, ell_pts(0.0098, 0.0100, 18)), (0.005, ell_pts(0.0080, 0.0084, 18))]) | rot(0, 90, 0) | move(0.203, 0, 0.0245)
+_nose_cut   = cyl(0.0090, 0.022, segs=18, axis=x) | move(0.204, 0, 0.038)
+pistol_nosecap = _nose_outer | cut(_nose_cut) | mat("M_DuelBrass", color=(0.78, 0.58, 0.22), metallic=0.82, roughness=0.28) | smooth(40)
+
+pistol_ramrod_tip = revolve([(0,0),(0.0036,0),(0.0036,0.012),(0.0028,0.016),(0,0.016)], segs=14) | rot(0,90,0) | move(0.228, 0, 0.0138) | mat("M_DuelBrass", color=(0.78, 0.58, 0.22), metallic=0.82, roughness=0.28) | smooth(40)
+pistol_thimble_1 = pipe(0.0040, 0.0027, 0.012, segs=14) | rot(0,90,0) | move(0.130, 0, 0.0138) | mat("M_DuelBrass", color=(0.78, 0.58, 0.22), metallic=0.82, roughness=0.28) | smooth(40)
+pistol_thimble_2 = pipe(0.0040, 0.0027, 0.012, segs=14) | rot(0,90,0) | move(0.194, 0, 0.0138) | mat("M_DuelBrass", color=(0.78, 0.58, 0.22), metallic=0.82, roughness=0.28) | smooth(40)
+
+pistol_sideplate = extrude2d([
+  (0.014, 0.024), (0.028, 0.032), (0.056, 0.032),
+  (0.072, 0.027), (0.062, 0.021), (0.024, 0.020)
+], -0.0022, 0.0022) | rot(90, 0, 0) | move(0, 0.0140, 0) | bevel("all", 0.0008, 1) | mat("M_DuelBrass", color=(0.78, 0.58, 0.22), metallic=0.82, roughness=0.28) | smooth(40)
+
+_sight_base = box(0.008, 0.004, 0.0026) | move(0.239, 0, 0.0480)
+_sight_bead = sphere(0.0022, segs=12, rings=8) | move(0.239, 0, 0.0504)
+pistol_sight = _sight_base | add(_sight_bead) | mat("M_DuelBrass", color=(0.78, 0.58, 0.22), metallic=0.82, roughness=0.28) | smooth(40)
+
+# --- Flintlock mechanism on -Y (right) side (single watertight shell) ---
+_lockplate = extrude2d([
+  (0.008, 0.023), (0.024, 0.034), (0.058, 0.034),
+  (0.088, 0.027), (0.082, 0.020), (0.046, 0.018), (0.016, 0.018)
+], -0.0025, 0.0025) | rot(90, 0, 0) | move(0, -0.0145, 0) | bevel("all", 0.001, 1)
+
+_pan = box(0.016, 0.008, 0.006) | move(0.056, -0.0185, 0.035) | bevel("all", 0.0015, 1)
+
+_frizzen_arm = extrude2d([
+  (0.062, 0.035), (0.070, 0.035), (0.071, 0.043),
+  (0.064, 0.059), (0.059, 0.057), (0.065, 0.042)
+], -0.0042, 0.0042) | rot(90, 0, 0) | move(0, -0.0190, 0) | bevel("all", 0.0008, 1)
+
+_frizzen_spring = extrude2d([
+  (0.060, 0.022), (0.082, 0.024), (0.082, 0.0275), (0.060, 0.025)
+], -0.0025, 0.0025) | rot(90, 0, 0) | move(0, -0.0170, 0)
+
+_cock_path = bezier([
+  (0.036, -0.0190, 0.026),
+  (0.025, -0.0194, 0.035),
+  (0.030, -0.0194, 0.050),
+  (0.044, -0.0194, 0.055)
+], segs=18)
+_cock_arm = sweep(ell_pts(0.0038, 0.0030, 12), _cock_path, scale_end=0.9)
+_cock_hub = cyl(0.0056, 0.0065, segs=14, axis=y) | move(0.036, -0.0182, 0.026)
+_cock_jaw_bot = box(0.012, 0.008, 0.003) | rot(0, -18, 0) | move(0.046, -0.0194, 0.053)
+_cock_jaw_top = box(0.011, 0.008, 0.003) | rot(0, -18, 0) | move(0.045, -0.0194, 0.059)
+_cock_flint = box(0.010, 0.0065, 0.0028) | rot(0, -18, 0) | move(0.050, -0.0194, 0.056)
+_cock_screw = cyl(0.0022, 0.017, segs=10, axis=z) | move(0.042, -0.0194, 0.059)
+# Connect thumb comb directly into rear edge of jaws/arm
+_cock_comb = box(0.0036, 0.0036, 0.012) | rot(0, -24, 0) | move(0.038, -0.0194, 0.058)
+
+pistol_lock = _lockplate | add(_pan) | add(_frizzen_arm) | add(_frizzen_spring) | add(_cock_arm) | add(_cock_hub) | add(_cock_jaw_bot) | add(_cock_jaw_top) | add(_cock_flint) | add(_cock_screw) | add(_cock_comb) | mat("M_DuelSteel", color=(0.24, 0.26, 0.29), metallic=0.85, roughness=0.32) | smooth(32)
+
+# --- Trigger Guard & Trigger ---
+_guard_path = bezier([
+  (-0.008, 0.0, 0.014),
+  (0.004, 0.0, 0.005),
+  (0.018, 0.0, -0.004),
+  (0.044, 0.0, -0.004),
+  (0.062, 0.0, 0.009),
+  (0.078, 0.0, 0.014)
+], segs=22)
+pistol_trigger_guard = sweep(ell_pts(0.0022, 0.0052, 12), _guard_path) | mat("M_DuelSteel", color=(0.24, 0.26, 0.29), metallic=0.85, roughness=0.32) | smooth(32)
+
+pistol_trigger = extrude2d([
+  (0.032, 0.016), (0.038, 0.016), (0.035, 0.004), (0.030, 0.000), (0.032, 0.005)
+], -0.0020, 0.0020) | rot(90, 0, 0) | bevel("all", 0.0005, 1) | mat("M_DuelSteel", color=(0.24, 0.26, 0.29), metallic=0.85, roughness=0.32) | smooth(32)

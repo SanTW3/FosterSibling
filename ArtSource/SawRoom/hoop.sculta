@@ -1,0 +1,123 @@
+# SM_BasketballHoop - Wall-mounted basketball backboard, rim, and stylized net
+# Facing -Y, backboard rear face at Y = 0
+# Backboard: 1.20 m (X) x 0.85 m (Z), centered around (0, 0, 0) on X/Z
+# Rim center: (0, -0.36, -0.18), inner radius ~0.23 m, outer radius ~0.254 m
+
+# 1. Backboard (M_HoopBoard)
+_board_slab = box(1.20, 0.055, 0.85, at=(0, -0.0275, 0)) | bevel("all", 0.010, 2)
+
+# Subtle outer raised border frame on front face (extending to Y=-0.068)
+_frame_outer = box(1.20, 0.022, 0.85, at=(0, -0.057, 0)) | bevel("all", 0.005, 1)
+_frame_cut = box(1.09, 0.050, 0.74, at=(0, -0.062, 0))
+_frame = _frame_outer | cut(_frame_cut)
+
+hoop_board = (
+  _board_slab
+  | add(_frame)
+  | mat("M_HoopBoard", color=(0.82, 0.80, 0.74), roughness=0.68, metallic=0.0)
+  | smooth(30)
+)
+
+# 2. Inner shooter's target square (M_HoopRed)
+_sq_outer = box(0.46, 0.016, 0.36, at=(0, -0.058, 0.02))
+_sq_cut = box(0.39, 0.036, 0.29, at=(0, -0.060, 0.02))
+hoop_target_square = (
+  _sq_outer
+  | cut(_sq_cut)
+  | mat("M_HoopRed", color=(0.78, 0.21, 0.08), metallic=0.35, roughness=0.45)
+  | smooth(20)
+)
+
+# 3. Rim & sturdy mounting bracket (M_HoopRed)
+_rim_y = -0.36
+_rim_z = -0.18
+_rim_R = 0.242
+_rim_r = 0.012
+
+_rim_ring = torus(_rim_R, _rim_r, segs=36, rings=14, at=(0, _rim_y, _rim_z))
+
+# Wall mounting plate against front of backboard (overlapping board slightly to Y=-0.038)
+_plate = box(0.18, 0.034, 0.16, at=(0, -0.055, -0.21)) | bevel("all", 0.005, 1)
+
+# Top horizontal bracket connecting plate (Y=-0.055) to rim rear (Y=-0.118)
+_top_bridge = box(0.11, 0.085, 0.024, at=(0, -0.095, -0.180)) | bevel("all", 0.004, 1)
+
+# Two angled steel support struts from lower plate corners up to rim underside
+_strut_l = tube([(-0.068, -0.062, -0.268), (-0.095, -0.105, -0.228), (-0.118, -0.148, -0.184)], r=0.010, segs=8)
+_strut_r = tube([(0.068, -0.062, -0.268), (0.095, -0.105, -0.228), (0.118, -0.148, -0.184)], r=0.010, segs=8)
+
+# Four mounting bolts on plate face
+_bolts = [
+  cyl(0.010, 0.016, segs=6, axis="y", at=(bx, -0.072, bz))
+  for (bx, bz) in [(-0.068, -0.155), (0.068, -0.155), (-0.068, -0.265), (0.068, -0.265)]
+]
+
+# 12 small net attachment lugs tucked around rim underside
+_lugs = [
+  cyl(0.007, 0.016, segs=8, at=(
+    _rim_R * cos(2 * pi * i / 12),
+    _rim_y + _rim_R * sin(2 * pi * i / 12),
+    _rim_z - 0.012
+  ))
+  for i in range(12)
+]
+
+hoop_rim = (
+  _rim_ring
+  | add(_plate)
+  | add(_top_bridge)
+  | add(_strut_l)
+  | add(_strut_r)
+  | add(_bolts)
+  | add(_lugs)
+  | mat("M_HoopRed", color=(0.78, 0.21, 0.08), metallic=0.48, roughness=0.40)
+  | smooth(35)
+)
+
+# 4. Stylized crisscrossing diamond cord net (M_HoopNet)
+# 12 clockwise + 12 counter-clockwise helical strands meeting at every tier
+_N = 12
+_step = 2 * pi / _N
+
+_r0 = 0.238
+_r1 = 0.194
+_r2 = 0.158
+_r3 = 0.132
+
+_z0 = _rim_z - 0.012
+_z1 = _rim_z - 0.125
+_z2 = _rim_z - 0.245
+_z3 = _rim_z - 0.365
+
+_cw_cords = [
+  tube([
+    (_r0 * cos(i * _step),               _rim_y + _r0 * sin(i * _step),               _z0),
+    (_r1 * cos((i + 0.5) * _step),       _rim_y + _r1 * sin((i + 0.5) * _step),       _z1),
+    (_r2 * cos((i + 1.0) * _step),       _rim_y + _r2 * sin((i + 1.0) * _step),       _z2),
+    (_r3 * cos((i + 1.5) * _step),       _rim_y + _r3 * sin((i + 1.5) * _step),       _z3)
+  ], r=0.0065, segs=6)
+  for i in range(_N)
+]
+
+_ccw_cords = [
+  tube([
+    (_r0 * cos(i * _step),               _rim_y + _r0 * sin(i * _step),               _z0),
+    (_r1 * cos((i - 0.5) * _step),       _rim_y + _r1 * sin((i - 0.5) * _step),       _z1),
+    (_r2 * cos((i - 1.0) * _step),       _rim_y + _r2 * sin((i - 1.0) * _step),       _z2),
+    (_r3 * cos((i - 1.5) * _step),       _rim_y + _r3 * sin((i - 1.5) * _step),       _z3)
+  ], r=0.0065, segs=6)
+  for i in range(_N)
+]
+
+# Top collar rope wrapping snugly against rim lugs + bottom ring tying zigzag ends together
+_top_collar = torus(_r0, 0.007, segs=24, rings=8, at=(0, _rim_y, _z0))
+_bot_collar = torus(_r3, 0.0065, segs=24, rings=8, at=(0, _rim_y, _z3))
+
+hoop_net = (
+  _top_collar
+  | add(_bot_collar)
+  | add(_cw_cords)
+  | add(_ccw_cords)
+  | mat("M_HoopNet", color=(0.76, 0.74, 0.69), roughness=0.88, metallic=0.0)
+  | smooth(30)
+)

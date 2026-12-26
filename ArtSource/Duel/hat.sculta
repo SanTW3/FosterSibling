@@ -1,0 +1,102 @@
+# Cavalier Duelist Hat (meters, Z-up, brim seat near Z=0, front buckle +X)
+smooth(42)
+
+# --- Felt Brim (wide ~0.36m diameter, watertight closed-profile ring with saddle upturn) ---
+_brim_prof = [
+  (0.078, 0.012),
+  (0.096, 0.011),
+  (0.120, 0.009),
+  (0.146, 0.009),
+  (0.168, 0.014),
+  (0.180, 0.024),
+  (0.179, 0.030),
+  (0.165, 0.021),
+  (0.144, 0.016),
+  (0.120, 0.016),
+  (0.098, 0.020),
+  (0.078, 0.022),
+  (0.078, 0.012)
+]
+_brim_raw = revolve(_brim_prof, segs=48) | deform("bend", axis=y, angle=24, subdivs=2) | scale(1.03, 0.97, 1.0) | align_z0(0.0)
+
+# --- Tapered Felt Crown (hollow underside seat around Z=0, peak at Z=0.150) ---
+_crown_prof = [
+  (0.080, 0.002),
+  (0.096, 0.002),
+  (0.097, 0.018),
+  (0.094, 0.042),
+  (0.089, 0.080),
+  (0.083, 0.118),
+  (0.079, 0.136),
+  (0.070, 0.145),
+  (0.048, 0.149),
+  (0.000, 0.150),
+  (0.000, 0.128),
+  (0.048, 0.125),
+  (0.072, 0.114),
+  (0.080, 0.080),
+  (0.082, 0.030),
+  (0.080, 0.002)
+]
+_crown_raw = revolve(_crown_prof, segs=42) | scale(1.03, 0.97, 1.0) | move(0, 0, 0.001)
+
+hat_felt = _brim_raw | add(_crown_raw) | mat("M_HatFelt", color=(0.14, 0.10, 0.12), roughness=0.85) | smooth(48)
+
+# --- Gold / Brass Hatband + Raised Edge Piping (closed ring profile, hollow inside) ---
+_band_prof = [
+  (0.091, 0.018),
+  (0.099, 0.018),
+  (0.101, 0.021),
+  (0.099, 0.024),
+  (0.098, 0.040),
+  (0.099, 0.043),
+  (0.097, 0.046),
+  (0.089, 0.046),
+  (0.091, 0.018)
+]
+hat_band = revolve(_band_prof, segs=42) | scale(1.03, 0.97, 1.0) | mat("M_HatBrass", color=(0.82, 0.62, 0.22), metallic=0.85, roughness=0.3) | smooth(38)
+
+# --- Ornate Front Brass Buckle (+X side of hatband) ---
+_buckle_outer = [(-0.020, -0.016), (0.020, -0.016), (0.022, 0.000), (0.020, 0.016), (-0.020, 0.016), (-0.022, 0.000)]
+_buckle_hole  = [(-0.012, -0.009), (0.012, -0.009), (0.012, 0.009), (-0.012, 0.009)]
+_buckle_frame = extrude2d(_buckle_outer, -0.004, 0.004, holes=[_buckle_hole]) | bevel("all", 0.001, 1) | rot(90, 0, 90)
+_buckle_bar   = box(0.005, 0.004, 0.022)
+hat_buckle = _buckle_frame | add(_buckle_bar) | move(0.102, 0, 0.032) | mat("M_HatBrass", color=(0.82, 0.62, 0.22), metallic=0.85, roughness=0.3) | smooth(32)
+
+# --- Brass Feather Clasp / Brooch holding plume on left (+Y) side ---
+hat_clasp = cyl(0.013, 0.008, segs=18, axis=y) | move(0.028, 0.099, 0.032) | mat("M_HatBrass", color=(0.82, 0.62, 0.22), metallic=0.85, roughness=0.3) | smooth(36)
+
+# --- Jaunty Curved Feather Plume sweeping up & back from +Y side ---
+_plume_path_1 = bezier([
+  (0.028, 0.095, 0.030),
+  (0.022, 0.118, 0.074),
+  (-0.020, 0.140, 0.146),
+  (-0.105, 0.145, 0.196),
+  (-0.185, 0.125, 0.186),
+  (-0.220, 0.112, 0.149)
+], segs=30)
+
+_vane_prof = [
+  (-0.024, 0.0025),
+  (-0.012, 0.0055),
+  (0.000,  0.0068),
+  (0.012,  0.0055),
+  (0.024,  0.0025),
+  (0.018, -0.0020),
+  (0.000, -0.0032),
+  (-0.018,-0.0020)
+]
+_plume_main = sweep(_vane_prof, _plume_path_1, scale_end=0.28, twist=38)
+
+_plume_path_2 = bezier([
+  (0.028, 0.095, 0.030),
+  (0.040, 0.112, 0.070),
+  (0.015, 0.128, 0.124),
+  (-0.045, 0.132, 0.162),
+  (-0.105, 0.120, 0.164)
+], segs=22)
+_plume_sub = sweep(_vane_prof, _plume_path_2, scale_end=0.25, twist=-28) | scale(0.82, 0.88, 0.92) | move(0.006, 0.012, 0.002)
+
+_quill = tube(_plume_path_1, r=0.0036)
+
+hat_plume = _plume_main | add(_plume_sub) | add(_quill) | mat("M_HatFeather", color=(0.88, 0.84, 0.72), roughness=0.6) | smooth(45)

@@ -1,0 +1,11 @@
+{
+  "tree_species_added": {
+    "Oak": 27,
+    "Birch": 27,
+    "Rowan": 27,
+    "Willow": 27
+  },
+  "grass_clumps": 5236,
+  "textures": 15,
+  "raised_moss": true
+}

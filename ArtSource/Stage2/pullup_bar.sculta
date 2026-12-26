@@ -1,0 +1,52 @@
+# SM_PullupBar — Outdoor industrial metal pull-up bar (meters, Z-up, centered X/Y, grounded at Z=0)
+# Bounds target: ~0.55 m (X) x 2.20 m (Y) x 2.45 m (Z)
+
+# --- Cast-iron base plates grounded strictly at Z=0.0 ---
+_plate_l = box(0.55, 0.20, 0.022, at=(0.0, -1.00, 0.011)) | bevel(top_rim, 0.004, 1)
+_plate_r = box(0.55, 0.20, 0.022, at=(0.0,  1.00, 0.011)) | bevel(top_rim, 0.004, 1)
+
+_socket_l = cone(0.056, 0.044, 0.075, segs=16, z0=0.016, at=(0.0, -1.00, 0.0))
+_socket_r = cone(0.056, 0.044, 0.075, segs=16, z0=0.016, at=(0.0,  1.00, 0.0))
+
+_bolt_pts = [(-0.225, -0.068), (-0.225, 0.068), (0.225, -0.068), (0.225, 0.068)]
+_bolts_l = union([cyl(0.014, 0.024, segs=6, z0=0.016, at=(sx, -1.00 + sy, 0.0)) for (sx, sy) in _bolt_pts])
+_bolts_r = union([cyl(0.014, 0.024, segs=6, z0=0.016, at=(sx,  1.00 + sy, 0.0)) for (sx, sy) in _bolt_pts])
+
+pullup_base_l = _plate_l | add(_socket_l) | add(_bolts_l) | mat("M_BarBase", color=(0.15, 0.16, 0.18), metallic=0.65, roughness=0.58) | smooth(30)
+pullup_base_r = _plate_r | add(_socket_r) | add(_bolts_r) | mat("M_BarBase", color=(0.15, 0.16, 0.18), metallic=0.65, roughness=0.58) | smooth(30)
+
+# --- Main steel frame (side uprights, angled foot braces, crossbar, collars, gussets, top caps) ---
+_post_l = cyl(0.036, 2.40, segs=20, z0=0.02, at=(0.0, -1.00, 0.0))
+_post_r = cyl(0.036, 2.40, segs=20, z0=0.02, at=(0.0,  1.00, 0.0))
+
+_cap_l = revolve([(0.0, 2.40), (0.041, 2.40), (0.041, 2.426), (0.032, 2.442), (0.015, 2.450), (0.0, 2.450)], segs=20) | move(0.0, -1.00, 0.0)
+_cap_r = revolve([(0.0, 2.40), (0.041, 2.40), (0.041, 2.426), (0.032, 2.442), (0.015, 2.450), (0.0, 2.450)], segs=20) | move(0.0,  1.00, 0.0)
+
+_ring_l = cyl(0.042, 0.030, segs=20, z0=1.20, at=(0.0, -1.00, 0.0))
+_ring_r = cyl(0.042, 0.030, segs=20, z0=1.20, at=(0.0,  1.00, 0.0))
+
+_collar_l = cyl(0.046, 0.092, segs=20, z0=2.304, at=(0.0, -1.00, 0.0))
+_collar_r = cyl(0.046, 0.092, segs=20, z0=2.304, at=(0.0,  1.00, 0.0))
+
+_brace_lf = tube([(-0.205, -1.00, 0.015), (0.0, -1.00, 0.44)], r=0.022, segs=14)
+_brace_lb = tube([( 0.205, -1.00, 0.015), (0.0, -1.00, 0.44)], r=0.022, segs=14)
+_brace_rf = tube([(-0.205,  1.00, 0.015), (0.0,  1.00, 0.44)], r=0.022, segs=14)
+_brace_rb = tube([( 0.205,  1.00, 0.015), (0.0,  1.00, 0.44)], r=0.022, segs=14)
+
+_bpad_lf = cyl(0.030, 0.024, segs=12, z0=0.015, at=(-0.205, -1.00, 0.0))
+_bpad_lb = cyl(0.030, 0.024, segs=12, z0=0.015, at=( 0.205, -1.00, 0.0))
+_bpad_rf = cyl(0.030, 0.024, segs=12, z0=0.015, at=(-0.205,  1.00, 0.0))
+_bpad_rb = cyl(0.030, 0.024, segs=12, z0=0.015, at=( 0.205,  1.00, 0.0))
+
+_crossbar = cyl(0.020, 2.04, segs=20, axis=y, at=(0.0, 0.0, 2.35))
+
+_gusset_l = tube([(0.0, -1.00, 2.09), (0.0, -0.74, 2.35)], r=0.016, segs=12)
+_gusset_r = tube([(0.0,  1.00, 2.09), (0.0,  0.74, 2.35)], r=0.016, segs=12)
+
+pullup_frame = _post_l | add(_post_r) | add(_cap_l) | add(_cap_r) | add(_ring_l) | add(_ring_r) | add(_collar_l) | add(_collar_r) | add(_brace_lf) | add(_brace_lb) | add(_brace_rf) | add(_brace_rb) | add(_bpad_lf) | add(_bpad_lb) | add(_bpad_rf) | add(_bpad_rb) | add(_crossbar) | add(_gusset_l) | add(_gusset_r) | mat("M_BarSteel", color=(0.24, 0.46, 0.49), metallic=0.55, roughness=0.38) | smooth(35)
+
+# --- Two ribbed black rubber grip wraps on crossbar near center ---
+def grip_wrap(yc) = cyl(0.026, 0.28, segs=18, axis=y, at=(0.0, yc, 2.35)) | add(cyl(0.024, 0.016, segs=18, axis=y, at=(0.0, yc - 0.144, 2.35))) | add(cyl(0.024, 0.016, segs=18, axis=y, at=(0.0, yc + 0.144, 2.35))) | add(union([cyl(0.0282, 0.012, segs=18, axis=y, at=(0.0, yc + off, 2.35)) for off in [-0.10, -0.05, 0.0, 0.05, 0.10]]))
+
+pullup_grip_l = grip_wrap(-0.30) | mat("M_BarGrip", color=(0.06, 0.06, 0.07), metallic=0.04, roughness=0.88) | smooth(35)
+pullup_grip_r = grip_wrap( 0.30) | mat("M_BarGrip", color=(0.06, 0.06, 0.07), metallic=0.04, roughness=0.88) | smooth(35)

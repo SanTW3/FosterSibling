@@ -1,0 +1,43 @@
+# Unreal/IDE generated files (including plugin-local caches)
+**/Binaries/
+**/Intermediate/
+**/DerivedDataCache/
+**/Saved/
+.vs/
+.idea/
+.vscode/
+*.sln
+*.slnx
+*.suo
+*.user
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.sdf
+ipch/
+# Packaged output; keep Build/ icons and platform config
+/Builds/
+/Dist/
+/Packaged/
+Build/*/FileOpenOrder/
+# Local secrets and machine overrides
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+Config/Local*.ini
+Scripts/Local*.ps1
+.codex/*.local.toml
+# Authoring caches, backups and logs
+__pycache__/
+*.pyc
+*.blend1
+*.blend2
+*.bak
+*.tmp
+*.log
+Thumbs.db
+.DS_Store

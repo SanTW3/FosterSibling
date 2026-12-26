@@ -1,0 +1,74 @@
+# SM_Ps1FriendA — Retro PS1 low-poly character ("Я"), Z-up, meters, facing +X
+# Grounded strictly at Z=0.0, height ~1.76 m
+
+def oct_pts(rx, ry, n=8) = [(rx * cos(2*pi*i/n + pi/n), ry * sin(2*pi*i/n + pi/n)) for i in range(n)]
+
+# --- Chunky retro sneakers (grounded strictly at Z=0.0) ---
+_shoe_l_sole = box(0.29, 0.132, 0.052, at=(0.045, -0.118, 0.026)) | bevel(bottom_rim, 0.008, 1)
+_shoe_l_top  = box(0.24, 0.118, 0.072, at=(0.025, -0.118, 0.076)) | bevel(top_rim, 0.016, 1)
+_shoe_l_cuff = cyl(0.070, 0.068, segs=6, z0=0.082, at=(-0.01, -0.118, 0.0))
+friend_a_shoes_l = _shoe_l_sole | add(_shoe_l_top) | add(_shoe_l_cuff) | mat("M_Ps1Shoes", color=(0.82, 0.80, 0.75), roughness=0.76) | flat()
+
+_shoe_r_sole = box(0.29, 0.132, 0.052, at=(0.045,  0.118, 0.026)) | bevel(bottom_rim, 0.008, 1)
+_shoe_r_top  = box(0.24, 0.118, 0.072, at=(0.025,  0.118, 0.076)) | bevel(top_rim, 0.016, 1)
+_shoe_r_cuff = cyl(0.070, 0.068, segs=6, z0=0.082, at=(-0.01,  0.118, 0.0))
+friend_a_shoes_r = _shoe_r_sole | add(_shoe_r_top) | add(_shoe_r_cuff) | mat("M_Ps1Shoes", color=(0.82, 0.80, 0.75), roughness=0.76) | flat()
+
+# --- Baggy cargo pants (low-segment faceted legs + bulky side cargo pockets) ---
+_leg_l_low = cone(0.090, 0.112, 0.40, segs=6, z0=0.112, at=(-0.01, -0.118, 0.0))
+_leg_l_hi  = cone(0.112, 0.125, 0.42, segs=6, z0=0.48,  at=(-0.01, -0.115, 0.0))
+_pkt_l     = box(0.125, 0.058, 0.16, at=(0.00, -0.215, 0.56)) | bevel(all, 0.010, 1)
+
+_leg_r_low = cone(0.090, 0.112, 0.40, segs=6, z0=0.112, at=(-0.01,  0.118, 0.0))
+_leg_r_hi  = cone(0.112, 0.125, 0.42, segs=6, z0=0.48,  at=(-0.01,  0.115, 0.0))
+_pkt_r     = box(0.125, 0.058, 0.16, at=(0.00,  0.215, 0.56)) | bevel(all, 0.010, 1)
+
+_pelvis = loft([(0.72, oct_pts(0.155, 0.215, 8)), (0.91, oct_pts(0.160, 0.220, 8))]) | move(-0.01, 0.0, 0.0)
+
+friend_a_pants = _leg_l_low | add(_leg_l_hi) | add(_pkt_l) | add(_leg_r_low) | add(_leg_r_hi) | add(_pkt_r) | add(_pelvis) | mat("M_Ps1PantsA", color=(0.24, 0.26, 0.21), roughness=0.92) | flat()
+
+# --- Loose retro hoodie (dropped torso, kangaroo pocket, bunched hood, confident arms) ---
+_torso = loft([(0.84, oct_pts(0.165, 0.225, 8)), (0.96, oct_pts(0.195, 0.255, 8)), (1.18, oct_pts(0.188, 0.258, 8)), (1.36, oct_pts(0.172, 0.270, 8)), (1.425, oct_pts(0.122, 0.145, 8))])
+
+# Front kangaroo pocket
+_pocket = box(0.068, 0.265, 0.155) | bevel(all, 0.012, 1) | move(0.172, 0.0, 0.995)
+
+# Bunched hood resting behind neck (-X) (rotate BEFORE move!)
+_hood_back = box(0.145, 0.255, 0.135) | bevel(all, 0.024, 1) | rot(0, -16, 0) | move(-0.105, 0.0, 1.415)
+_hood_ring = box(0.165, 0.245, 0.062) | bevel(all, 0.014, 1) | move(-0.015, 0.0, 1.420)
+
+# Left arm (-Y): relaxed confident bend, hand resting near hip
+_arm_l_sh  = box(0.125, 0.115, 0.125) | bevel(all, 0.022, 1) | rot(18, 0, 0) | move(0.0, -0.238, 1.310)
+_arm_l_slv = tube([(0.0, -0.238, 1.310), (-0.040, -0.345, 1.13), (0.055, -0.265, 0.95)], r=0.064, segs=6)
+_arm_l_cuf = cyl(0.054, 0.055, segs=6, z0=0.92, at=(0.055, -0.265, 0.0))
+
+# Right arm (+Y): confident bent forearm slightly raised forward/chest-height
+_arm_r_sh  = box(0.125, 0.115, 0.125) | bevel(all, 0.022, 1) | rot(-18, 0, 0) | move(0.0,  0.238, 1.310)
+_arm_r_slv = tube([(0.0,  0.238, 1.310), (0.040,  0.335, 1.13), (0.205,  0.225, 1.16)], r=0.064, segs=6)
+_arm_r_cuf = cyl(0.054, 0.055, segs=6, axis=x, at=(0.195, 0.225, 1.16))
+
+friend_a_hoodie = _torso | add(_pocket) | add(_hood_back) | add(_hood_ring) | add(_arm_l_sh) | add(_arm_l_slv) | add(_arm_l_cuf) | add(_arm_r_sh) | add(_arm_r_slv) | add(_arm_r_cuf) | mat("M_Ps1HoodieA", color=(0.16, 0.54, 0.72), roughness=0.88) | flat()
+
+# --- Hands, neck, faceted PS1 head & nose (separate parts so 0 floating shells) ---
+_neck = cyl(0.062, 0.125, segs=6, z0=1.39, at=(0.005, 0.0, 0.0))
+_head = loft([(1.485, oct_pts(0.095, 0.088, 8)), (1.545, oct_pts(0.118, 0.106, 8)), (1.645, oct_pts(0.120, 0.112, 8)), (1.715, oct_pts(0.102, 0.098, 8))]) | move(0.015, 0.0, 0.0)
+_nose = box(0.048, 0.036, 0.046) | rot(0, -14, 0) | move(0.132, 0.0, 1.575)
+_ear_l = box(0.042, 0.032, 0.058, at=(0.005, -0.118, 1.595))
+_ear_r = box(0.042, 0.032, 0.058, at=(0.005,  0.118, 1.595))
+friend_a_head = _neck | add(_head) | add(_nose) | add(_ear_l) | add(_ear_r) | mat("M_Ps1Skin", color=(0.86, 0.67, 0.52), roughness=0.78) | flat()
+
+friend_a_hand_l = box(0.086, 0.072, 0.090) | bevel(all, 0.012, 1) | move(0.065, -0.255, 0.910) | mat("M_Ps1Skin", color=(0.86, 0.67, 0.52), roughness=0.78) | flat()
+friend_a_hand_r = box(0.090, 0.074, 0.082) | bevel(all, 0.012, 1) | move(0.240,  0.215, 1.164) | mat("M_Ps1Skin", color=(0.86, 0.67, 0.52), roughness=0.78) | flat()
+
+# --- Blocky retro hair & cool dark sunglasses facing +X ---
+_hair_top  = loft([(1.645, oct_pts(0.124, 0.118, 8)), (1.725, oct_pts(0.126, 0.120, 8)), (1.760, oct_pts(0.085, 0.088, 8))]) | move(0.008, 0.0, 0.0)
+_hair_back = box(0.115, 0.210, 0.138) | bevel(all, 0.016, 1) | move(-0.062, 0.0, 1.622)
+_hair_bang = box(0.095, 0.205, 0.052) | rot(0, 16, 0) | move(0.096, 0.0, 1.688)
+friend_a_hair = _hair_top | add(_hair_back) | add(_hair_bang) | mat("M_Ps1HairA", color=(0.14, 0.09, 0.06), roughness=0.72) | flat()
+
+_shade_l = box(0.036, 0.088, 0.048, at=(0.122, -0.052, 1.615))
+_shade_r = box(0.036, 0.088, 0.048, at=(0.122,  0.052, 1.615))
+_shade_b = box(0.034, 0.052, 0.020, at=(0.126,  0.0,   1.624))
+_shade_arm_l = box(0.130, 0.024, 0.020, at=(0.064, -0.088, 1.622))
+_shade_arm_r = box(0.130, 0.024, 0.020, at=(0.064,  0.088, 1.622))
+friend_a_shades = _shade_l | add(_shade_r) | add(_shade_b) | add(_shade_arm_l) | add(_shade_arm_r) | mat("M_Ps1HairA", color=(0.08, 0.06, 0.05), roughness=0.25) | flat()

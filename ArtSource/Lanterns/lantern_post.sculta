@@ -1,0 +1,210 @@
+# SM_TrailLanternPost - Medieval Warding Trail Lantern Post (meters, Z-up)
+# Materials: M_PostStone, M_PostWood, M_PostIron, M_LanternGlow
+# Note: Every named part is a single connected watertight manifold shell (0 floating shells).
+
+# --- 1. Stepped Stone Base Plinth (Z = 0.00 .. 0.38 m) ---
+_stone_slab = box(0.46, 0.46, 0.14, z0=0.0) | bevel("top_rim", 0.03, 2) | bevel("vertical", 0.025, 1)
+_stone_upper = revolve([
+    (0.0, 0.12),
+    (0.208, 0.12),
+    (0.208, 0.275),
+    (0.180, 0.335),
+    (0.140, 0.38),
+    (0.0, 0.38)
+], segs=8) | rot(0, 0, 22.5)
+PostStone = union([_stone_slab, _stone_upper]) | flat() | mat("M_PostStone", color=(0.40, 0.43, 0.38), metallic=0.0, roughness=0.90)
+
+# --- 2. Sturdy Octagonal Timber Post (Z = 0.32 .. 2.81 m) ---
+PostWood = revolve([
+    (0.0, 0.32),
+    (0.098, 0.32),
+    (0.098, 0.54),
+    (0.089, 0.62),
+    (0.085, 1.50),
+    (0.081, 2.52),
+    (0.088, 2.58),
+    (0.088, 2.78),
+    (0.072, 2.81),
+    (0.0, 2.81)
+], segs=8) | rot(0, 0, 22.5) | flat() | mat("M_PostWood", color=(0.30, 0.20, 0.12), metallic=0.0, roughness=0.78)
+
+# --- 3. Forged Iron Collars & Rivets ---
+_collar_base = revolve([
+    (0.0, 0.37),
+    (0.114, 0.37),
+    (0.114, 0.435),
+    (0.104, 0.445),
+    (0.0, 0.445)
+], segs=8) | rot(0, 0, 22.5)
+_rivets_base = [
+    box(0.015, 0.015, 0.015, at=(0.110 * cos(k * pi / 4), 0.110 * sin(k * pi / 4), 0.403)) | rot(0, 0, k * 45)
+    for k in range(8)
+]
+PostIron_BaseCollar = union([_collar_base] + _rivets_base) | flat() | mat("M_PostIron", color=(0.16, 0.16, 0.18), metallic=0.86, roughness=0.42)
+
+_collar_mid = revolve([
+    (0.0, 1.48),
+    (0.096, 1.48),
+    (0.096, 1.535),
+    (0.0, 1.535)
+], segs=8) | rot(0, 0, 22.5)
+_rivets_mid = [
+    box(0.012, 0.012, 0.012, at=(0.093 * cos(k * pi / 4), 0.093 * sin(k * pi / 4), 1.507)) | rot(0, 0, k * 45)
+    for k in range(8)
+]
+PostIron_MidCollar = union([_collar_mid] + _rivets_mid) | flat() | mat("M_PostIron", color=(0.16, 0.16, 0.18), metallic=0.86, roughness=0.42)
+
+# Peaked iron rain cap on top of post (Z = 2.755 .. 2.868 m)
+PostIron_Cap = revolve([
+    (0.0, 2.755),
+    (0.122, 2.755),
+    (0.122, 2.785),
+    (0.096, 2.800),
+    (0.042, 2.838),
+    (0.018, 2.845),
+    (0.022, 2.855),
+    (0.008, 2.868),
+    (0.0, 2.868)
+], segs=8) | rot(0, 0, 22.5) | flat() | mat("M_PostIron", color=(0.16, 0.16, 0.18), metallic=0.86, roughness=0.42)
+
+# --- 4. Connected Bracket, Scrolls, Chain & Hexagonal Lantern Cage ---
+_collar_brace = revolve([
+    (0.0, 2.18),
+    (0.096, 2.18),
+    (0.096, 2.255),
+    (0.0, 2.255)
+], segs=8) | rot(0, 0, 22.5)
+
+_collar_top = revolve([
+    (0.0, 2.61),
+    (0.102, 2.61),
+    (0.102, 2.70),
+    (0.0, 2.70)
+], segs=8) | rot(0, 0, 22.5)
+
+_rivets_top = [
+    box(0.013, 0.013, 0.013, at=(0.098 * cos(k * pi / 4), 0.098 * sin(k * pi / 4), 2.655)) | rot(0, 0, k * 45)
+    for k in range(8)
+]
+
+# Vertical forged spine strap joining lower and upper collars on +Y face
+_backplate = box(0.048, 0.028, 0.52, at=(0.0, 0.088, 2.44)) | bevel("vertical", 0.005, 1)
+
+# Horizontal forged cantilever arm extending along +Y (Y = 0.00 .. 0.455 m, Z = 2.66 m)
+_bracket_arm = box(0.030, 0.455, 0.032, at=(0.0, 0.2275, 2.66)) | bevel("all", 0.004, 1)
+
+# Smooth curled tip scroll at outer +Y end of bracket arm
+_arm_tip_scroll = tube([
+    (0.0, 0.438, 2.660),
+    (0.0, 0.458, 2.663),
+    (0.0, 0.474, 2.674),
+    (0.0, 0.486, 2.690),
+    (0.0, 0.488, 2.706),
+    (0.0, 0.478, 2.720),
+    (0.0, 0.462, 2.724),
+    (0.0, 0.448, 2.716),
+    (0.0, 0.447, 2.699)
+], r=0.011)
+
+# Main graceful curved diagonal scroll brace underneath arm (10-point smooth curve)
+_scroll_brace = tube([
+    (0.0, 0.078, 2.218),
+    (0.0, 0.112, 2.282),
+    (0.0, 0.148, 2.352),
+    (0.0, 0.184, 2.425),
+    (0.0, 0.220, 2.495),
+    (0.0, 0.258, 2.556),
+    (0.0, 0.296, 2.602),
+    (0.0, 0.334, 2.634),
+    (0.0, 0.365, 2.650),
+    (0.0, 0.388, 2.656)
+], r=0.0125)
+
+# Secondary wrought-iron inner S-scroll flourish tucked between backplate and brace
+_inner_scroll = tube([
+    (0.0, 0.088, 2.568),
+    (0.0, 0.114, 2.558),
+    (0.0, 0.136, 2.536),
+    (0.0, 0.146, 2.508),
+    (0.0, 0.148, 2.478),
+    (0.0, 0.160, 2.454),
+    (0.0, 0.182, 2.448),
+    (0.0, 0.205, 2.470)
+], r=0.0085)
+
+# Upper decorative scroll curl welded under the arm above the main brace
+_upper_scroll = tube([
+    (0.0, 0.168, 2.652),
+    (0.0, 0.180, 2.626),
+    (0.0, 0.202, 2.605),
+    (0.0, 0.228, 2.596),
+    (0.0, 0.252, 2.606),
+    (0.0, 0.264, 2.628),
+    (0.0, 0.262, 2.650)
+], r=0.0085)
+
+# Welded drop lug + 2 interlocked chain rings at X = 0.0, Y = +0.42 m
+_hook_lug = cyl(0.012, 0.036, segs=12, at=(0.0, 0.42, 2.640))
+_chain_upper = torus(0.018, 0.0058, segs=20, rings=10) | rot(0, 90, 0) | move(0.0, 0.42, 2.615)
+_chain_lower = torus(0.018, 0.0058, segs=20, rings=10) | rot(90, 0, 0) | move(0.0, 0.42, 2.587)
+
+# Pointed hexagonal rain hood with vented chimney crown (Z = 2.425 .. 2.580 m)
+_lantern_hood = revolve([
+    (0.0, 2.425),
+    (0.152, 2.425),
+    (0.152, 2.444),
+    (0.138, 2.456),
+    (0.056, 2.526),
+    (0.044, 2.528),
+    (0.044, 2.556),
+    (0.054, 2.562),
+    (0.022, 2.580),
+    (0.0, 2.580)
+], segs=6) | move(0.0, 0.42, 0.0)
+
+# Upper hexagonal bezel rim under eaves
+_lantern_rim_top = revolve([
+    (0.0, 2.410),
+    (0.114, 2.410),
+    (0.114, 2.432),
+    (0.0, 2.432)
+], segs=6) | move(0.0, 0.42, 0.0)
+
+# Bottom stepped hexagonal tray + underside forged finial drop (Z = 2.185 .. 2.268 m)
+_lantern_tray = revolve([
+    (0.0, 2.185),
+    (0.008, 2.185),
+    (0.024, 2.208),
+    (0.016, 2.218),
+    (0.058, 2.226),
+    (0.088, 2.238),
+    (0.102, 2.256),
+    (0.102, 2.268),
+    (0.0, 2.268)
+], segs=6) | move(0.0, 0.42, 0.0)
+
+# 6 angled wrought-iron corner cage ribs joining tray and top rim
+_lantern_ribs = [
+    tube([
+        (0.093 * cos(k * pi / 3), 0.42 + 0.093 * sin(k * pi / 3), 2.252),
+        (0.106 * cos(k * pi / 3), 0.42 + 0.106 * sin(k * pi / 3), 2.426)
+    ], r=0.0085)
+    for k in range(6)
+]
+
+PostIron_BracketLantern = union(
+    [_collar_brace, _collar_top] + _rivets_top + [
+        _backplate, _bracket_arm, _arm_tip_scroll, _scroll_brace, _inner_scroll, _upper_scroll,
+        _hook_lug, _chain_upper, _chain_lower,
+        _lantern_hood, _lantern_rim_top, _lantern_tray
+    ] + _lantern_ribs
+) | flat() | mat("M_PostIron", color=(0.16, 0.16, 0.18), metallic=0.86, roughness=0.42)
+
+# --- 5. Bright Warm Glowing Hexagonal Glass Core ---
+# Exact center: (0.0, 0.42, 2.340) m (Z = 2.265 .. 2.415 m)
+LanternGlow = revolve([
+    (0.0, 2.265),
+    (0.072, 2.265),
+    (0.086, 2.415),
+    (0.0, 2.415)
+], segs=6) | move(0.0, 0.42, 0.0) | flat() | mat("M_LanternGlow", color=(1.0, 0.80, 0.36), emissive=(1.0, 0.65, 0.18), metallic=0.0, roughness=0.18)

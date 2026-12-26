@@ -1,0 +1,98 @@
+# SM_GalleryRifle — Classic Soviet/retro carnival park air rifle ("тировская воздушка")
+# Z-up, meters, pointing along +X, receiver/grip near origin for first-person holding
+# Bounds target: ~0.82 m (X: -0.24..+0.58) x 0.06 m (Y) x 0.18 m (Z)
+
+def ell_pts(rx, ry, n=18) = [(rx * cos(2*pi*i/n), ry * sin(2*pi*i/n)) for i in range(n)]
+
+# --- Sculpted walnut wood buttstock + wrist + tapered forend (M_RifleWood) ---
+_stock_prof = [
+    (-0.232, -0.092),
+    (-0.232,  0.026),
+    (-0.140,  0.029),
+    (-0.048,  0.026),
+    (-0.018,  0.035),
+    ( 0.045,  0.038),
+    ( 0.185,  0.040),
+    ( 0.295,  0.038),
+    ( 0.312,  0.026),
+    ( 0.292,  0.012),
+    ( 0.185,  0.009),
+    ( 0.088,  0.012),
+    ( 0.045,  0.014),
+    ( 0.004,  0.004),
+    (-0.018, -0.036),
+    (-0.048, -0.036),
+    (-0.085, -0.030),
+    (-0.145, -0.052)
+]
+_stock_main = extrude2d(_stock_prof, -0.021, 0.021) | rot(90, 0, 0) | bevel(all, 0.006, 2)
+
+# Subtle sculpted cheekpiece bulge on left side (-Y for right-handed cheek weld)
+_cheek = extrude2d([(-0.210, -0.038), (-0.210, 0.018), (-0.115, 0.022), (-0.105, -0.018)], -0.006, 0.006) | rot(90, 0, 0) | bevel(all, 0.003, 1) | move(0.0, -0.019, 0.0)
+
+rifle_stock = _stock_main | add(_cheek) | cut(cyl(0.0168, 0.24, segs=24, axis=x, at=(0.085, 0.0, 0.048))) | mat("M_RifleWood", color=(0.42, 0.21, 0.08), roughness=0.44) | smooth(42)
+
+# --- Brass buttplate, forend barrel band, trigger & hinge screw caps (M_RifleBrass) ---
+rifle_buttplate = extrude2d([(-0.240, -0.095), (-0.240, 0.028), (-0.228, 0.027), (-0.228, -0.092)], -0.0215, 0.0215) | rot(90, 0, 0) | bevel(all, 0.003, 1) | mat("M_RifleBrass", color=(0.82, 0.62, 0.24), metallic=0.86, roughness=0.28) | smooth(35)
+
+# Brass barrel band wrapping wood forend and steel barrel cleanly
+_band_out = loft([(-0.007, ell_pts(0.0265, 0.0245, 22)), (0.007, ell_pts(0.0265, 0.0245, 22))]) | rot(0, 90, 0) | move(0.282, 0.0, 0.034)
+_band_in  = loft([(-0.009, ell_pts(0.0225, 0.0205, 22)), (0.009, ell_pts(0.0225, 0.0205, 22))]) | rot(0, 90, 0) | move(0.282, 0.0, 0.034)
+rifle_barrel_band = _band_out | cut(_band_in) | mat("M_RifleBrass", color=(0.82, 0.62, 0.24), metallic=0.86, roughness=0.28) | smooth(40)
+
+# Curved brass trigger inside trigger guard
+rifle_trigger = extrude2d([(0.026, 0.020), (0.034, 0.020), (0.028, 0.004), (0.022, -0.004), (0.025, 0.006)], -0.0028, 0.0028) | rot(90, 0, 0) | bevel(all, 0.0008, 1) | mat("M_RifleBrass", color=(0.82, 0.62, 0.24), metallic=0.86, roughness=0.28) | smooth(35)
+
+# Subtle brass breech hinge pin caps on both sides
+rifle_hinge_cap_l = cyl(0.0065, 0.008, segs=14, axis=y, at=(0.205, -0.024, 0.044)) | mat("M_RifleBrass", color=(0.82, 0.62, 0.24), metallic=0.86, roughness=0.28) | smooth(35)
+rifle_hinge_cap_r = cyl(0.0065, 0.008, segs=14, axis=y, at=(0.205,  0.024, 0.044)) | mat("M_RifleBrass", color=(0.82, 0.62, 0.24), metallic=0.86, roughness=0.28) | smooth(35)
+
+# --- Dark blued steel receiver, break-barrel, breech block & hollow muzzle (M_RifleSteel) ---
+_rcv_prof = [
+    (0.000, -0.042),
+    (0.011, -0.042),
+    (0.0165, -0.032),
+    (0.0175, -0.012),
+    (0.0175, 0.188),
+    (0.014, 0.194),
+    (0.000, 0.194)
+]
+_receiver = revolve(_rcv_prof, segs=24) | rot(0, 90, 0) | move(0.0, 0.0, 0.048)
+
+# Breech fork/hinge block housing break-barrel pivot (sets total Y width to ~0.056 m)
+_hinge_block = box(0.072, 0.046, 0.036, at=(0.214, 0.0, 0.043)) | bevel(all, 0.004, 1)
+_hinge_boss  = cyl(0.0088, 0.052, segs=16, axis=y, at=(0.205, 0.0, 0.044))
+
+# Rear spring-tube dovetail sight ramp & notched rear leaf sight
+_rear_ramp  = box(0.048, 0.016, 0.010, at=(0.248, 0.0, 0.064)) | bevel(all, 0.0015, 1)
+_rear_leaf  = box(0.008, 0.022, 0.014, at=(0.236, 0.0, 0.073)) | cut(box(0.014, 0.005, 0.009, at=(0.236, 0.0, 0.078)))
+
+# Stepped tapered air-rifle barrel running to X = +0.580 m with hollow muzzle bore
+_bbl_prof = [
+    (0.000, 0.240),
+    (0.0105, 0.240),
+    (0.0105, 0.268),
+    (0.0092, 0.272),
+    (0.0082, 0.566),
+    (0.0088, 0.570),
+    (0.0088, 0.580),
+    (0.0042, 0.580),
+    (0.0036, 0.574),
+    (0.0036, 0.490),
+    (0.000, 0.486)
+]
+_barrel = revolve(_bbl_prof, segs=24) | rot(0, 90, 0) | move(0.0, 0.0, 0.048)
+
+# Front sight base ramp, vertical blade & protective circular sight hood (classic Soviet air rifle!)
+_fs_base  = extrude2d([(0.538, 0.054), (0.574, 0.054), (0.574, 0.064), (0.556, 0.064)], -0.006, 0.006) | rot(90, 0, 0) | bevel(all, 0.001, 1)
+_fs_blade = box(0.012, 0.0032, 0.018, at=(0.562, 0.0, 0.071))
+_fs_hood  = pipe(0.0135, 0.0108, 0.022, segs=20) | rot(0, 90, 0) | move(0.562, 0.0, 0.072)
+
+# Cocking lever seam strip under forend/hinge (subtle iconic break-barrel detail)
+_cocking_rod = cyl(0.0042, 0.088, segs=12, axis=x, at=(0.205, 0.0, 0.024))
+
+rifle_metal = _receiver | add(_hinge_block) | add(_hinge_boss) | add(_rear_ramp) | add(_rear_leaf) | add(_barrel) | add(_fs_base) | add(_fs_blade) | add(_fs_hood) | add(_cocking_rod) | mat("M_RifleSteel", color=(0.14, 0.16, 0.19), metallic=0.88, roughness=0.30) | smooth(36)
+
+# --- Steel trigger guard (curved loop beneath wrist/receiver) ---
+_guard_path = bezier([(-0.010, 0.0, 0.008), (0.006, 0.0, -0.014), (0.026, 0.0, -0.022), (0.056, 0.0, -0.018), (0.078, 0.0, 0.012)], segs=20)
+rifle_trigger_guard = sweep(ell_pts(0.0028, 0.0065, 12), _guard_path) | mat("M_RifleSteel", color=(0.14, 0.16, 0.19), metallic=0.88, roughness=0.30) | smooth(36)

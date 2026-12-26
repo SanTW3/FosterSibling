@@ -1,0 +1,141 @@
+# SM_Npc06_Igor — Stylized beatmaker/producer NPC ("Игорь")
+# Z-up, meters, grounded strictly at Z = 0.0 to Z ~ 1.79 m, facing +X
+# Materials: M_IgorJacket, M_IgorShirt, M_IgorPants, M_IgorSkin, M_IgorHair, M_IgorPhones, M_IgorPhonesAccent
+
+# --- 1. Chunky sneakers grounded strictly at Z = 0.0 ---
+def shoe_sole(sy, yaw) = box(0.255, 0.120, 0.034) | bevel(top_rim, 0.008, 1) | rot(0, 0, yaw) | move(0.038, sy, 0.017) | mat("M_IgorShirt", color=(0.88, 0.84, 0.74), roughness=0.80)
+def shoe_upper(sy, yaw) = box(0.225, 0.110, 0.072) | bevel(top_rim, 0.020, 2) | rot(0, 0, yaw) | move(0.028, sy, 0.062) | add(cyl(0.060, 0.055, segs=12, z0=0.055, at=(-0.01, sy, 0.0))) | mat("M_IgorPants", color=(0.15, 0.16, 0.19), roughness=0.84)
+def shoe_toe(sy, yaw) = box(0.072, 0.106, 0.044) | bevel(top_rim, 0.016, 2) | rot(0, 0, yaw) | move(0.112, sy, 0.048) | mat("M_IgorShirt", color=(0.88, 0.84, 0.74), roughness=0.78)
+def shoe_stripe(sy, sgn, yaw) = box(0.088, 0.018, 0.018) | rot(0, 12, yaw) | move(0.035, sy + sgn * 0.051, 0.058) | mat("M_IgorJacket", color=(0.20, 0.28, 0.18), roughness=0.86)
+
+igor_sole_l   = shoe_sole(-0.115, -6)
+igor_upper_l  = shoe_upper(-0.115, -6)
+igor_toe_l    = shoe_toe(-0.115, -6)
+igor_stripe_l = shoe_stripe(-0.115, -1, -6)
+
+igor_sole_r   = shoe_sole(0.115, 8)
+igor_upper_r  = shoe_upper(0.115, 8)
+igor_toe_r    = shoe_toe(0.115, 8)
+igor_stripe_r = shoe_stripe(0.115, 1, 8)
+
+# --- 2. Loose dark streetwear pants (overlapping sneakers & torso) ---
+igor_cuff_l = cyl(0.088, 0.052, segs=14, z0=0.092, at=(-0.01, -0.115, 0.0)) | mat("M_IgorPants", color=(0.15, 0.16, 0.19), roughness=0.85)
+igor_cuff_r = cyl(0.088, 0.052, segs=14, z0=0.092, at=(-0.01,  0.115, 0.0)) | mat("M_IgorPants", color=(0.15, 0.16, 0.19), roughness=0.85)
+
+igor_leg_l = cone(0.086, 0.112, 0.68, segs=14, z0=0.115, at=(-0.01, -0.115, 0.0)) | mat("M_IgorPants", color=(0.15, 0.16, 0.19), roughness=0.85)
+igor_leg_r = cone(0.086, 0.112, 0.68, segs=14, z0=0.115, at=(-0.01,  0.115, 0.0)) | mat("M_IgorPants", color=(0.15, 0.16, 0.19), roughness=0.85)
+
+igor_pelvis = cyl(0.208, 0.175, segs=18, z0=0.720) | scale(0.80, 1.05, 1.0) | mat("M_IgorPants", color=(0.15, 0.16, 0.19), roughness=0.85)
+
+igor_belt = cyl(0.195, 0.050, segs=18, z0=0.865) | scale(0.80, 1.05, 1.0) | mat("M_IgorPhones", color=(0.10, 0.10, 0.12), roughness=0.55)
+
+# --- 3. Warm cream t-shirt torso ---
+igor_shirt = revolve([
+    (0.0,   0.85),
+    (0.190, 0.85),
+    (0.198, 1.02),
+    (0.215, 1.24),
+    (0.205, 1.38),
+    (0.155, 1.43),
+    (0.085, 1.45),
+    (0.0,   1.45)
+], segs=18) | scale(0.80, 1.02, 1.0) | mat("M_IgorShirt", color=(0.88, 0.84, 0.74), roughness=0.84)
+
+# --- 4. Relaxed olive streetwear jacket / overshirt worn OPEN over cream tee ---
+igor_jacket = revolve([
+    (0.0,   0.80),
+    (0.220, 0.80),
+    (0.228, 0.94),
+    (0.224, 1.12),
+    (0.236, 1.30),
+    (0.222, 1.40),
+    (0.162, 1.44),
+    (0.100, 1.455),
+    (0.0,   1.455)
+], segs=20) | scale(0.84, 1.08, 1.0)
+  | cut(box(0.24, 0.152, 0.74, at=(0.195, 0.0, 1.13)))
+  | cut(cyl(0.075, 0.14, segs=14, z0=1.39))
+  | mat("M_IgorJacket", color=(0.20, 0.28, 0.18), roughness=0.86)
+
+igor_collar = torus(0.102, 0.024, segs=18, rings=8) | scale(0.95, 1.08, 1.0) | move(-0.005, 0.0, 1.432)
+  | cut(box(0.16, 0.125, 0.10, at=(0.11, 0.0, 1.432)))
+  | mat("M_IgorJacket", color=(0.20, 0.28, 0.18), roughness=0.86)
+
+igor_pocket_l = box(0.024, 0.072, 0.084) | bevel(all, 0.004, 1) | rot(0, 0, -28) | move(0.156, -0.142, 1.215) | mat("M_IgorJacket", color=(0.16, 0.23, 0.14), roughness=0.88)
+igor_pocket_r = box(0.024, 0.072, 0.084) | bevel(all, 0.004, 1) | rot(0, 0,  28) | move(0.156,  0.142, 1.215) | mat("M_IgorJacket", color=(0.16, 0.23, 0.14), roughness=0.88)
+
+# --- 5. Relaxed beatmaker arms (left hand near pocket, right hand gesturing/tapping beat) ---
+igor_arm_l = sphere(0.080, segs=12, rings=8, at=(0.0, -0.225, 1.335))
+  | add(tube([(0.0, -0.225, 1.335), (-0.02, -0.325, 1.135), (0.055, -0.245, 0.915)], r=0.064))
+  | mat("M_IgorJacket", color=(0.20, 0.28, 0.18), roughness=0.86)
+igor_hand_l = sphere(0.054, segs=10, rings=8, at=(0.068, -0.232, 0.895)) | mat("M_IgorSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+
+igor_arm_r = sphere(0.080, segs=12, rings=8, at=(0.0, 0.225, 1.335))
+  | add(tube([(0.0, 0.225, 1.335), (0.035, 0.320, 1.135), (0.195, 0.245, 1.075)], r=0.064))
+  | mat("M_IgorJacket", color=(0.20, 0.28, 0.18), roughness=0.86)
+igor_hand_r = sphere(0.054, segs=10, rings=8, at=(0.222, 0.235, 1.078)) | mat("M_IgorSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+
+# --- 6. Neck & slightly nodding head (pitch +5.5 deg, slight roll 3 deg around (0.01, 0.0, 1.56)) ---
+def head_pose(m) = m | move(-0.01, 0.0, -1.56) | rot(3, 5.5, 0) | move(0.01, 0.0, 1.56)
+
+igor_neck = cyl(0.068, 0.13, segs=12, z0=1.39) | mat("M_IgorSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+
+igor_head = head_pose(sphere(0.128, segs=18, rings=14) | scale(1.03, 0.94, 1.09) | move(0.01, 0.0, 1.56))
+  | mat("M_IgorSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+
+igor_nose = head_pose(sphere(0.029, segs=10, rings=8) | scale(1.20, 0.85, 0.95) | move(0.142, 0.0, 1.555)) | mat("M_IgorSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+igor_eye_l = head_pose(sphere(0.016, segs=8, rings=6, at=(0.128, -0.044, 1.590))) | mat("M_IgorHair", color=(0.12, 0.09, 0.07), roughness=0.35)
+igor_eye_r = head_pose(sphere(0.016, segs=8, rings=6, at=(0.128,  0.044, 1.590))) | mat("M_IgorHair", color=(0.12, 0.09, 0.07), roughness=0.35)
+
+igor_brow_l = head_pose(box(0.026, 0.048, 0.014) | rot(-8, 0, 0) | move(0.130, -0.045, 1.622)) | mat("M_IgorHair", color=(0.12, 0.09, 0.07), roughness=0.82)
+igor_brow_r = head_pose(box(0.026, 0.048, 0.014) | rot( 8, 0, 0) | move(0.130,  0.045, 1.622)) | mat("M_IgorHair", color=(0.12, 0.09, 0.07), roughness=0.82)
+
+igor_mouth = head_pose(tube([(0.122, -0.036, 1.508), (0.134, 0.0, 1.502), (0.122, 0.036, 1.512)], r=0.008)) | mat("M_IgorHair", color=(0.38, 0.22, 0.18), roughness=0.75)
+
+igor_hair = head_pose(
+    revolve([
+        (0.0,   1.630),
+        (0.132, 1.630),
+        (0.138, 1.666),
+        (0.125, 1.704),
+        (0.088, 1.728),
+        (0.0,   1.738)
+    ], segs=16)
+    | scale(1.06, 0.96, 1.0)
+    | move(-0.004, 0.0, 0.0)
+    | add(box(0.068, 0.172, 0.032) | bevel(all, 0.010, 1) | rot(0, -12, 0) | move(0.092, 0.0, 1.674))
+) | mat("M_IgorHair", color=(0.12, 0.09, 0.07), roughness=0.82)
+
+# --- 7. Chunky over-ear studio headphones (peaking at Z ~ 1.785 m) ---
+igor_hp_band = head_pose(
+    tube([
+        (0.010, -0.146, 1.585),
+        (0.010, -0.152, 1.675),
+        (0.010, -0.105, 1.745),
+        (0.010,  0.000, 1.766),
+        (0.010,  0.105, 1.745),
+        (0.010,  0.152, 1.675),
+        (0.010,  0.146, 1.585)
+    ], r=0.020)
+) | mat("M_IgorPhones", color=(0.10, 0.10, 0.12), roughness=0.42)
+
+igor_hp_cup_l = head_pose(
+    cyl(0.070, 0.042, segs=20, axis=y, at=(0.010, -0.130, 1.568))
+    | add(cyl(0.056, 0.040, segs=20, axis=y, at=(0.010, -0.150, 1.568)))
+) | mat("M_IgorPhones", color=(0.10, 0.10, 0.12), roughness=0.42)
+
+igor_hp_cup_r = head_pose(
+    cyl(0.070, 0.042, segs=20, axis=y, at=(0.010, 0.130, 1.568))
+    | add(cyl(0.056, 0.040, segs=20, axis=y, at=(0.010, 0.150, 1.568)))
+) | mat("M_IgorPhones", color=(0.10, 0.10, 0.12), roughness=0.42)
+
+igor_hp_ring_l = head_pose(torus(0.044, 0.009, segs=20, rings=8) | rot(90, 0, 0) | move(0.010, -0.168, 1.568)) | mat("M_IgorPhonesAccent", color=(0.94, 0.42, 0.10), metallic=0.18, roughness=0.32)
+igor_hp_ring_r = head_pose(torus(0.044, 0.009, segs=20, rings=8) | rot(90, 0, 0) | move(0.010,  0.168, 1.568)) | mat("M_IgorPhonesAccent", color=(0.94, 0.42, 0.10), metallic=0.18, roughness=0.32)
+
+igor_hp_cable = tube([
+    (0.016, -0.155, 1.505),
+    (0.045, -0.165, 1.385),
+    (0.092, -0.185, 1.245),
+    (0.118, -0.172, 1.095),
+    (0.088, -0.195, 0.960)
+], r=0.0065) | mat("M_IgorPhones", color=(0.10, 0.10, 0.12), roughness=0.58)

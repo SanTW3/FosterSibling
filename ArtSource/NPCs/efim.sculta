@@ -1,0 +1,52 @@
+# SM_Npc01_Efim — Draft low-poly stylized watchman (Efim), Z-up, meters, facing +X
+
+# Boots planted at Z=0
+efim_boot_l = box(0.24, 0.12, 0.11, at=(0.03, -0.11, 0.055)) | bevel(top_rim, 0.02, 2) | add(cyl(0.068, 0.22, segs=12, z0=0.04, at=(-0.01, -0.11, 0.0))) | mat("M_EfimLeather", color=(0.18, 0.11, 0.07), roughness=0.75)
+efim_boot_r = box(0.24, 0.12, 0.11, at=(0.03,  0.11, 0.055)) | bevel(top_rim, 0.02, 2) | add(cyl(0.068, 0.22, segs=12, z0=0.04, at=(-0.01,  0.11, 0.0))) | mat("M_EfimLeather", color=(0.18, 0.11, 0.07), roughness=0.75)
+
+# Sturdy legs overlapping cleanly into boots (Z=0.18) and torso skirt (Z=0.68)
+efim_leg_l = cone(0.072, 0.098, 0.56, segs=12, z0=0.16, at=(-0.01, -0.11, 0.0)) | mat("M_EfimTunic", color=(0.26, 0.30, 0.17), roughness=0.88)
+efim_leg_r = cone(0.072, 0.098, 0.56, segs=12, z0=0.16, at=(-0.01,  0.11, 0.0)) | mat("M_EfimTunic", color=(0.26, 0.30, 0.17), roughness=0.88)
+
+# Stout medieval quilted tunic with flared skirt
+efim_torso = revolve([
+    (0.0, 0.60), (0.25, 0.60), (0.26, 0.72), (0.22, 0.90),
+    (0.205, 0.98), (0.24, 1.15), (0.23, 1.32), (0.19, 1.40),
+    (0.10, 1.44), (0.0, 1.44)
+], segs=18) | scale(0.84, 1.06, 1.0) | mat("M_EfimTunic", color=(0.26, 0.30, 0.17), roughness=0.88)
+
+# Leather belt + brass buckle
+efim_belt = cyl(0.215, 0.085, segs=18, z0=0.935) | scale(0.85, 1.07, 1.0) | mat("M_EfimLeather", color=(0.18, 0.11, 0.07), roughness=0.75)
+efim_buckle = box(0.035, 0.095, 0.095, at=(0.185, 0.0, 0.978)) | bevel(all, 0.008, 1) | mat("M_NpcBrass", color=(0.80, 0.60, 0.22), metallic=0.85, roughness=0.30)
+
+# Shoulders & arms
+efim_arm_l = sphere(0.078, segs=10, rings=8, at=(0.0, -0.21, 1.32)) | add(tube([(0.0, -0.21, 1.32), (0.0, -0.33, 1.15), (0.06, -0.24, 0.99)], r=0.062)) | mat("M_EfimTunic", color=(0.26, 0.30, 0.17), roughness=0.88)
+efim_hand_l = sphere(0.056, segs=10, rings=8, at=(0.07, -0.22, 0.98)) | mat("M_NpcSkin", color=(0.80, 0.62, 0.48), roughness=0.72)
+
+efim_arm_r = sphere(0.078, segs=10, rings=8, at=(0.0, 0.21, 1.32)) | add(tube([(0.0, 0.21, 1.32), (0.09, 0.31, 1.18), (0.24, 0.29, 1.09)], r=0.062)) | mat("M_EfimTunic", color=(0.26, 0.30, 0.17), roughness=0.88)
+efim_hand_r = sphere(0.058, segs=10, rings=8, at=(0.25, 0.29, 1.09)) | mat("M_NpcSkin", color=(0.80, 0.62, 0.48), roughness=0.72)
+
+# Watchman's wooden staff planted solidly on ground at Z=0, rising right through his hand
+efim_staff = cyl(0.025, 1.56, segs=10, z0=0.0, at=(0.25, 0.29, 0.0)) | mat("M_EfimLeather", color=(0.18, 0.11, 0.07), roughness=0.75)
+efim_staff_cap = sphere(0.042, segs=10, rings=8, at=(0.25, 0.29, 1.57)) | mat("M_NpcBrass", color=(0.80, 0.60, 0.22), metallic=0.85, roughness=0.30)
+
+# Neck & head
+efim_neck = cyl(0.072, 0.14, segs=12, z0=1.38) | mat("M_NpcSkin", color=(0.80, 0.62, 0.48), roughness=0.72)
+efim_head = sphere(0.132, segs=16, rings=12) | scale(1.04, 0.96, 1.08) | move(0.01, 0.0, 1.56) | mat("M_NpcSkin", color=(0.80, 0.62, 0.48), roughness=0.72)
+
+# Bulbous nose, bushy beard, eyes, grumpy eyebrows
+efim_nose = sphere(0.036, segs=10, rings=8) | scale(1.25, 0.90, 0.95) | move(0.145, 0.0, 1.555) | mat("M_NpcSkin", color=(0.80, 0.62, 0.48), roughness=0.72)
+efim_beard = revolve([
+    (0.0, 1.30), (0.04, 1.31), (0.105, 1.38), (0.125, 1.48), (0.11, 1.52), (0.0, 1.52)
+], segs=14) | scale(0.95, 1.02, 1.0) | move(0.045, 0.0, 0.0) | mat("M_EfimBeard", color=(0.48, 0.41, 0.33), roughness=0.90)
+
+efim_eye_l = sphere(0.018, segs=8, rings=6, at=(0.128, -0.046, 1.595)) | mat("M_NpcDark", color=(0.04, 0.04, 0.05), roughness=0.25)
+efim_eye_r = sphere(0.018, segs=8, rings=6, at=(0.128,  0.046, 1.595)) | mat("M_NpcDark", color=(0.04, 0.04, 0.05), roughness=0.25)
+
+efim_brow_l = box(0.035, 0.056, 0.018) | rot(16, 0, 0) | move(0.132, -0.048, 1.628) | mat("M_EfimBeard", color=(0.48, 0.41, 0.33), roughness=0.90)
+efim_brow_r = box(0.035, 0.056, 0.018) | rot(-16, 0, 0) | move(0.132,  0.048, 1.628) | mat("M_EfimBeard", color=(0.48, 0.41, 0.33), roughness=0.90)
+
+# Chunky fur-trimmed peasant cap slightly higher so grumpy brows stay visible
+efim_cap = revolve([
+    (0.0, 1.648), (0.145, 1.648), (0.158, 1.693), (0.142, 1.733), (0.115, 1.773), (0.06, 1.798), (0.0, 1.798)
+], segs=16) | scale(1.05, 0.98, 1.0) | move(0.005, 0.0, 0.0) | mat("M_EfimLeather", color=(0.18, 0.11, 0.07), roughness=0.75)

@@ -1,0 +1,134 @@
+# SM_BeatPc — Retro studio beatmaker desktop workstation
+# Z-up, meters, grounded strictly at Z = 0.0, front facing +X
+# Materials: M_PcCase, M_PcDark, M_PcAccent
+# Screen recess cavity: back wall X = 0.125 m, front rim X = 0.160 m (bezel lip X = 0.166 m),
+#   center = (0.125, 0.0, 0.380) m (mid-depth X = 0.1425 m),
+#   opening = width 0.360 m (Y in [-0.180, +0.180]) x height 0.270 m (Z in [0.245, 0.515])
+
+# --- 1. Horizontal vintage desktop PC case base (X: -0.30..+0.20, Y: -0.28..+0.28, Z: 0.00..0.14) ---
+pc_case_body = box(0.50, 0.56, 0.14, at=(-0.05, 0.0, 0.07))
+  | bevel(all, 0.008, 2)
+  | cut(box(0.025, 0.145, 0.016, at=(0.202, -0.15, 0.092)))
+  | cut(box(0.025, 0.145, 0.012, at=(0.202, -0.15, 0.058)))
+  | cut(box(0.020, 0.19, 0.052, at=(0.202, 0.11, 0.072)))
+  | mat("M_PcCase", color=(0.76, 0.72, 0.62), roughness=0.62)
+
+# Floppy / disc drive bays, intake grille, buttons (single connected shell each)
+pc_floppy_top = box(0.014, 0.138, 0.012, at=(0.191, -0.15, 0.092)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+pc_floppy_bot = box(0.014, 0.138, 0.009, at=(0.191, -0.15, 0.058)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+pc_intake_grille = box(0.014, 0.180, 0.044, at=(0.193, 0.11, 0.072))
+  | add([box(0.012, 0.174, 0.006, at=(0.199, 0.11, 0.056 + i * 0.011)) for i in range(4)])
+  | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+pc_btn_eject = box(0.016, 0.026, 0.014, at=(0.202, -0.225, 0.092)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+pc_btn_power = box(0.016, 0.022, 0.022, at=(0.202, -0.025, 0.072)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+pc_btn_reset = box(0.014, 0.016, 0.016, at=(0.202, -0.025, 0.038)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+pc_btn_turbo = box(0.016, 0.014, 0.009, at=(0.202, 0.242, 0.092)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+
+# Accent LEDs on PC case front
+pc_led_power = box(0.010, 0.018, 0.008, at=(0.202, 0.242, 0.068)) | mat("M_PcAccent", color=(0.14, 0.80, 0.68), metallic=0.15, roughness=0.25, emissive=(0.08, 0.55, 0.44))
+pc_led_hdd   = box(0.010, 0.014, 0.008, at=(0.202, 0.242, 0.048)) | mat("M_PcAccent", color=(0.14, 0.80, 0.68), metallic=0.15, roughness=0.25, emissive=(0.08, 0.55, 0.44))
+
+# --- 2. Retro boxy CRT monitor sitting squarely on top of PC case (Z >= 0.135) ---
+pc_crt_stand = box(0.24, 0.26, 0.028, at=(-0.03, 0.0, 0.149))
+  | bevel(top_rim, 0.006, 1)
+  | add(cyl(0.082, 0.036, segs=20, z0=0.155, at=(-0.03, 0.0, 0.0)))
+  | mat("M_PcCase", color=(0.76, 0.72, 0.62), roughness=0.62)
+
+# Rear tapered CRT bump extruded along X via loft + rotate
+_crt_rear = loft([(0.0, [(-0.205, -0.165), (0.205, -0.165), (0.205, 0.165), (-0.205, 0.165)]), (0.18, [(-0.135, -0.115), (0.135, -0.115), (0.135, 0.115), (-0.135, 0.115)])]) | rot(0, -90, 0) | rot(90, 0, 0) | move(-0.12, 0.0, 0.37)
+
+# Main boxy CRT housing with clean recessed front screen cavity facing +X
+# Opening: Y in [-0.180, +0.180] (0.360 m), Z in [0.245, 0.515] (0.270 m), back wall X = 0.125 m
+pc_crt_body = box(0.30, 0.46, 0.39, at=(0.01, 0.0, 0.365))
+  | bevel(all, 0.010, 2)
+  | add(_crt_rear)
+  | cut(box(0.080, 0.360, 0.270, at=(0.165, 0.0, 0.380)))
+  | cut([box(0.10, 0.012, 0.012, at=(-0.21, -0.108 + i * 0.036, 0.505)) for i in range(7)])
+  | mat("M_PcCase", color=(0.76, 0.72, 0.62), roughness=0.62)
+
+# Single-shell dark bezel frame strictly outside Y=+-0.180, Z=0.245..0.515 (corners overlap by 0.004 m)
+pc_crt_bezel = box(0.014, 0.396, 0.018, at=(0.159, 0.0, 0.524))
+  | add(box(0.014, 0.396, 0.018, at=(0.159, 0.0, 0.236)))
+  | add(box(0.014, 0.018, 0.280, at=(0.159, -0.189, 0.380)))
+  | add(box(0.014, 0.018, 0.280, at=(0.159,  0.189, 0.380)))
+  | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+
+# Recessed dark CRT screen glass backing (front face strictly at X = 0.125 m)
+pc_crt_backing = box(0.008, 0.358, 0.268, at=(0.121, 0.0, 0.380))
+  | mat("M_PcDark", color=(0.06, 0.07, 0.09), roughness=0.28)
+
+# Monitor chin knobs, badge & power LED
+pc_crt_dial_a = cyl(0.011, 0.016, segs=12, axis=x, at=(0.161, 0.130, 0.203)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+pc_crt_dial_b = cyl(0.011, 0.016, segs=12, axis=x, at=(0.161, 0.095, 0.203)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+pc_crt_badge  = box(0.012, 0.048, 0.009, at=(0.160, -0.140, 0.203)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+pc_crt_led    = box(0.012, 0.016, 0.009, at=(0.161,  0.168, 0.203)) | mat("M_PcAccent", color=(0.14, 0.80, 0.68), metallic=0.15, roughness=0.25, emissive=(0.08, 0.55, 0.44))
+
+# --- 3. Chunky mechanical keyboard in front (+X), grounded strictly at Z = 0.0 ---
+pc_kb_base = box(0.180, 0.410, 0.022, at=(0.345, -0.035, 0.011))
+  | bevel(top_rim, 0.004, 1)
+  | add(box(0.168, 0.406, 0.026) | rot(0, 6.5, 0) | move(0.343, -0.035, 0.024))
+  | cut(box(0.30, 0.50, 0.05, at=(0.345, -0.035, -0.025)))
+  | mat("M_PcCase", color=(0.76, 0.72, 0.62), roughness=0.62)
+
+def kcap(x, y, z, sx, sy, sz) = box(sx, sy, sz) | rot(0, 6.5, 0) | move(x, y, z)
+def krow(x, z, n, w, y0, p) = union([kcap(x, y0 + i * p, z, 0.020, w, 0.015) for i in range(n)])
+
+pc_kb_keys = kcap(0.343, -0.035, 0.035, 0.148, 0.382, 0.008)
+  | add(krow(0.287, 0.046, 12, 0.021, -0.205, 0.031))
+  | add(krow(0.314, 0.043, 13, 0.022, -0.214, 0.0295))
+  | add(krow(0.341, 0.040, 12, 0.022, -0.206, 0.031))
+  | add(krow(0.368, 0.037, 11, 0.023, -0.194, 0.032))
+  | add(kcap(0.395, -0.045, 0.034, 0.020, 0.145, 0.015))
+  | add(kcap(0.395, -0.165, 0.034, 0.020, 0.036, 0.015))
+  | add(kcap(0.395,  0.075, 0.034, 0.020, 0.036, 0.015))
+  | add(kcap(0.395,  0.130, 0.034, 0.020, 0.040, 0.015))
+  | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+
+pc_kb_esc   = kcap(0.287, -0.205, 0.047, 0.021, 0.023, 0.016) | mat("M_PcAccent", color=(0.14, 0.80, 0.68), metallic=0.15, roughness=0.25, emissive=(0.06, 0.35, 0.28))
+pc_kb_enter = kcap(0.341,  0.138, 0.041, 0.021, 0.039, 0.016) | mat("M_PcAccent", color=(0.14, 0.80, 0.68), metallic=0.15, roughness=0.25, emissive=(0.06, 0.35, 0.28))
+
+pc_kb_cable = tube([(0.262, -0.04, 0.020), (0.232, -0.05, 0.014), (0.208, -0.09, 0.022), (0.194, -0.10, 0.026)], r=0.005)
+  | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+
+# --- 4. Compact mouse on the right (+Y), grounded at Z = 0.0 ---
+pc_mousepad = box(0.180, 0.175, 0.005, at=(0.345, 0.285, 0.0025))
+  | bevel(top_rim, 0.002, 1)
+  | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.80)
+
+pc_mouse_body = box(0.108, 0.066, 0.030, at=(0.348, 0.285, 0.020))
+  | bevel(top_rim, 0.012, 2)
+  | mat("M_PcCase", color=(0.76, 0.72, 0.62), roughness=0.62)
+
+pc_mouse_btn_l = box(0.036, 0.025, 0.006, at=(0.376, 0.270, 0.034)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.55)
+pc_mouse_btn_r = box(0.036, 0.025, 0.006, at=(0.376, 0.300, 0.034)) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.55)
+pc_mouse_led   = box(0.018, 0.007, 0.007, at=(0.376, 0.285, 0.035)) | mat("M_PcAccent", color=(0.14, 0.80, 0.68), metallic=0.15, roughness=0.25, emissive=(0.08, 0.55, 0.44))
+
+pc_mouse_cable = tube([(0.295, 0.285, 0.016), (0.245, 0.275, 0.012), (0.210, 0.245, 0.018), (0.194, 0.220, 0.026)], r=0.004)
+  | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+
+# --- 5. Two flanking studio monitor speakers (Y = +-0.425 m), grounded at Z = 0.0, facing +X ---
+def spk_body(sy) = box(0.24, 0.19, 0.34, at=(-0.03, sy, 0.17)) | bevel(all, 0.009, 2) | cut(cyl(0.064, 0.026, segs=24, axis=x, at=(0.092, sy, 0.132))) | cut(cyl(0.028, 0.018, segs=20, axis=x, at=(0.092, sy, 0.268))) | cut(box(0.020, 0.090, 0.016, at=(0.092, sy, 0.042))) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+
+def spk_wring(sy) = torus(0.064, 0.007, segs=24, rings=10) | rot(0, 90, 0) | move(0.090, sy, 0.132) | mat("M_PcAccent", color=(0.14, 0.80, 0.68), metallic=0.15, roughness=0.25, emissive=(0.08, 0.50, 0.40))
+def spk_tring(sy) = torus(0.028, 0.0045, segs=20, rings=8) | rot(0, 90, 0) | move(0.090, sy, 0.268) | mat("M_PcAccent", color=(0.14, 0.80, 0.68), metallic=0.15, roughness=0.25, emissive=(0.08, 0.50, 0.40))
+def spk_led(sy, sgn) = box(0.008, 0.014, 0.007, at=(0.091, sy + sgn * 0.066, 0.305)) | mat("M_PcAccent", color=(0.14, 0.80, 0.68), metallic=0.15, roughness=0.25, emissive=(0.08, 0.50, 0.40))
+
+def spk_wcone(sy) = cone(0.060, 0.020, 0.022, segs=24, axis=x, at=(0.072, sy, 0.132)) | add(sphere(0.020, segs=14, rings=10, at=(0.079, sy, 0.132))) | mat("M_PcCase", color=(0.45, 0.43, 0.38), roughness=0.68)
+def spk_tdome(sy) = sphere(0.016, segs=12, rings=8, at=(0.083, sy, 0.268)) | mat("M_PcCase", color=(0.45, 0.43, 0.38), roughness=0.68)
+def spk_cable(sy, sgn) = tube([(-0.14, sy, 0.030), (-0.19, sy * 0.90, 0.010), (-0.21, sy * 0.66, 0.010), (-0.18, sgn * 0.265, 0.032)], r=0.006) | mat("M_PcDark", color=(0.11, 0.12, 0.14), roughness=0.58)
+
+pc_spk_l_body  = spk_body(-0.425)
+pc_spk_l_wring = spk_wring(-0.425)
+pc_spk_l_tring = spk_tring(-0.425)
+pc_spk_l_led   = spk_led(-0.425, -1)
+pc_spk_l_wcone = spk_wcone(-0.425)
+pc_spk_l_tdome = spk_tdome(-0.425)
+pc_spk_l_cable = spk_cable(-0.425, -1)
+
+pc_spk_r_body  = spk_body(0.425)
+pc_spk_r_wring = spk_wring(0.425)
+pc_spk_r_tring = spk_tring(0.425)
+pc_spk_r_led   = spk_led(0.425, 1)
+pc_spk_r_wcone = spk_wcone(0.425)
+pc_spk_r_tdome = spk_tdome(0.425)
+pc_spk_r_cable = spk_cable(0.425, 1)

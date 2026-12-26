@@ -1,0 +1,189 @@
+# SM_EvilEgor — Comedic dark-overlord "Злой Егор"
+# Z-up, meters, grounded strictly at Z = 0.0 to Z ~ 2.03 m, facing +X
+# Materials: M_EvilCape, M_EvilCoat, M_EvilGold, M_EvilSkin, M_EvilEyes
+
+# --- 1. Heavy armored villain boots grounded strictly at Z = 0.0 ---
+def boot_sole(sy, yaw) = box(0.28, 0.132, 0.042) | bevel(top_rim, 0.009, 1) | rot(0, 0, yaw) | move(0.045, sy, 0.021) | mat("M_EvilCoat", color=(0.14, 0.04, 0.06), roughness=0.62)
+def boot_foot(sy, yaw) = box(0.25, 0.118, 0.082) | bevel(top_rim, 0.022, 2) | rot(0, 0, yaw) | move(0.036, sy, 0.072) | add(cyl(0.066, 0.065, segs=12, z0=0.055, at=(-0.01, sy, 0.0))) | mat("M_EvilCoat", color=(0.14, 0.04, 0.06), roughness=0.60)
+def boot_shaft(sy) = cone(0.082, 0.106, 0.36, segs=14, z0=0.095, at=(-0.012, sy, 0.0)) | mat("M_EvilCoat", color=(0.14, 0.04, 0.06), roughness=0.60)
+def boot_cuff_gold(sy) = cyl(0.115, 0.034, segs=14, z0=0.425, at=(-0.012, sy, 0.0)) | mat("M_EvilGold", color=(0.90, 0.68, 0.18), metallic=0.86, roughness=0.26)
+def boot_toe_gold(sy, yaw) = box(0.068, 0.116, 0.050) | bevel(top_rim, 0.016, 2) | rot(0, 0, yaw) | move(0.132, sy, 0.052) | mat("M_EvilGold", color=(0.90, 0.68, 0.18), metallic=0.86, roughness=0.26)
+
+egor_sole_l      = boot_sole(-0.145, -10)
+egor_foot_l      = boot_foot(-0.145, -10)
+egor_toe_l       = boot_toe_gold(-0.145, -10)
+egor_shaft_l     = boot_shaft(-0.145)
+egor_boot_cuff_l = boot_cuff_gold(-0.145)
+
+egor_sole_r      = boot_sole(0.145, 10)
+egor_foot_r      = boot_foot(0.145, 10)
+egor_toe_r       = boot_toe_gold(0.145, 10)
+egor_shaft_r     = boot_shaft(0.145)
+egor_boot_cuff_r = boot_cuff_gold(0.145)
+
+# --- 2. Dark trousers & pelvis ---
+egor_leg_l = cone(0.090, 0.118, 0.44, segs=14, z0=0.435, at=(-0.012, -0.145, 0.0)) | mat("M_EvilCoat", color=(0.18, 0.05, 0.07), roughness=0.72)
+egor_leg_r = cone(0.090, 0.118, 0.44, segs=14, z0=0.435, at=(-0.012,  0.145, 0.0)) | mat("M_EvilCoat", color=(0.18, 0.05, 0.07), roughness=0.72)
+egor_pelvis = cyl(0.228, 0.20, segs=18, z0=0.77) | scale(0.80, 1.12, 1.0) | mat("M_EvilCoat", color=(0.18, 0.05, 0.07), roughness=0.72)
+
+# --- 3. Flared armored coat skirt (open front wedge cut cleanly) ---
+egor_coat_skirt = revolve([
+    (0.0,   0.40),
+    (0.320, 0.40),
+    (0.305, 0.50),
+    (0.275, 0.68),
+    (0.232, 0.85),
+    (0.212, 0.94),
+    (0.0,   0.94)
+], segs=22) | scale(0.84, 1.12, 1.0)
+  | cut(box(0.34, 0.22, 0.56, at=(0.24, 0.0, 0.64)))
+  | cut(revolve([(0.0, 0.39), (0.268, 0.39), (0.215, 0.84), (0.0, 0.84)], segs=20) | scale(0.82, 1.08, 1.0))
+  | mat("M_EvilCoat", color=(0.22, 0.05, 0.07), roughness=0.66)
+
+# Gold hem trim along coat skirt bottom edges (back/sides)
+egor_skirt_trim = torus(0.310, 0.018, segs=24, rings=8) | scale(0.85, 1.12, 1.0) | move(0.0, 0.0, 0.415)
+  | cut(box(0.32, 0.24, 0.12, at=(0.25, 0.0, 0.415)))
+  | mat("M_EvilGold", color=(0.90, 0.68, 0.18), metallic=0.86, roughness=0.26)
+
+# --- 4. Broad heroic V-tapered torso & villain belt ---
+egor_torso = revolve([
+    (0.0,   0.89),
+    (0.205, 0.89),
+    (0.212, 1.02),
+    (0.238, 1.20),
+    (0.268, 1.38),
+    (0.248, 1.47),
+    (0.165, 1.52),
+    (0.092, 1.54),
+    (0.0,   1.54)
+], segs=20) | scale(0.76, 1.14, 1.0) | mat("M_EvilCoat", color=(0.22, 0.05, 0.07), roughness=0.64)
+
+# Heavy villain belt + chunky gold buckle
+egor_belt = cyl(0.218, 0.076, segs=20, z0=0.895) | scale(0.79, 1.13, 1.0) | mat("M_EvilCape", color=(0.10, 0.06, 0.15), roughness=0.58)
+egor_buckle = box(0.048, 0.126, 0.098) | bevel(all, 0.010, 1) | move(0.180, 0.0, 0.933)
+  | add(box(0.062, 0.058, 0.058) | rot(45, 0, 0) | move(0.194, 0.0, 0.933))
+  | mat("M_EvilGold", color=(0.92, 0.70, 0.18), metallic=0.88, roughness=0.24)
+
+# Gold chest lapel trims + royal chest ribs + front cape clasp bar
+egor_lapel_l = tube([(0.168, -0.052, 0.96), (0.190, -0.088, 1.18), (0.186, -0.145, 1.42)], r=0.018) | mat("M_EvilGold", color=(0.90, 0.68, 0.18), metallic=0.86, roughness=0.26)
+egor_lapel_r = tube([(0.168,  0.052, 0.96), (0.190,  0.088, 1.18), (0.186,  0.145, 1.42)], r=0.018) | mat("M_EvilGold", color=(0.90, 0.68, 0.18), metallic=0.86, roughness=0.26)
+egor_chest_rib_1 = box(0.028, 0.21, 0.024) | bevel(all, 0.005, 1) | move(0.182, 0.0, 1.18) | mat("M_EvilGold", color=(0.90, 0.68, 0.18), metallic=0.86, roughness=0.26)
+egor_chest_rib_2 = box(0.028, 0.24, 0.024) | bevel(all, 0.005, 1) | move(0.192, 0.0, 1.29) | mat("M_EvilGold", color=(0.90, 0.68, 0.18), metallic=0.86, roughness=0.26)
+
+# Gold cape clasps on upper chest
+egor_clasp_l = cyl(0.038, 0.026, segs=12, axis=x, at=(0.188, -0.145, 1.425)) | mat("M_EvilGold", color=(0.92, 0.70, 0.18), metallic=0.88, roughness=0.24)
+egor_clasp_r = cyl(0.038, 0.026, segs=12, axis=x, at=(0.188,  0.145, 1.425)) | mat("M_EvilGold", color=(0.92, 0.70, 0.18), metallic=0.88, roughness=0.24)
+egor_clasp_chain = tube([(0.195, -0.145, 1.420), (0.215, 0.0, 1.385), (0.195, 0.145, 1.420)], r=0.014) | mat("M_EvilGold", color=(0.92, 0.70, 0.18), metallic=0.88, roughness=0.24)
+
+# --- 5. Chunky gold pauldrons with upward overlord spikes ---
+def make_pauldron(sgn) = (
+    sphere(0.136, segs=14, rings=10) | scale(1.16, 1.28, 0.76) | rot(sgn * -16, 0, 0) | move(0.0, sgn * 0.295, 1.456)
+    | add(torus(0.114, 0.022, segs=18, rings=8) | scale(1.16, 1.24, 0.85) | rot(sgn * -18, 0, 0) | move(0.0, sgn * 0.304, 1.408))
+    | add(cone(0.028, 0.005, 0.115, segs=8) | rot(sgn * -36, 0, 0) | move(0.0, sgn * 0.378, 1.508))
+    | add(cone(0.024, 0.005, 0.090, segs=8) | rot(sgn * -24, 14, 0) | move(0.050, sgn * 0.342, 1.518))
+    | add(cone(0.024, 0.005, 0.090, segs=8) | rot(sgn * -24, -14, 0) | move(-0.050, sgn * 0.342, 1.518))
+    | mat("M_EvilGold", color=(0.92, 0.70, 0.18), metallic=0.88, roughness=0.24)
+)
+egor_pauldron_l = make_pauldron(-1)
+egor_pauldron_r = make_pauldron(1)
+
+# --- 6. Dramatic boss stance arms (hands on hips) ---
+egor_arm_l = sphere(0.082, segs=12, rings=8, at=(0.0, -0.265, 1.415))
+  | add(tube([(0.0, -0.265, 1.415), (-0.015, -0.435, 1.195), (0.075, -0.275, 0.995)], r=0.066))
+  | mat("M_EvilCoat", color=(0.22, 0.05, 0.07), roughness=0.64)
+egor_cuff_l = cyl(0.074, 0.058, segs=12) | rot(62, -26, 0) | move(0.055, -0.312, 1.032) | mat("M_EvilGold", color=(0.90, 0.68, 0.18), metallic=0.86, roughness=0.26)
+egor_hand_l = sphere(0.060, segs=10, rings=8, at=(0.092, -0.232, 0.972)) | mat("M_EvilSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+
+egor_arm_r = sphere(0.082, segs=12, rings=8, at=(0.0, 0.265, 1.415))
+  | add(tube([(0.0, 0.265, 1.415), (-0.015, 0.435, 1.195), (0.075, 0.275, 0.995)], r=0.066))
+  | mat("M_EvilCoat", color=(0.22, 0.05, 0.07), roughness=0.64)
+egor_cuff_r = cyl(0.074, 0.058, segs=12) | rot(-62, -26, 0) | move(0.055, 0.312, 1.032) | mat("M_EvilGold", color=(0.90, 0.68, 0.18), metallic=0.86, roughness=0.26)
+egor_hand_r = sphere(0.060, segs=10, rings=8, at=(0.092, 0.232, 0.972)) | mat("M_EvilSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+
+# --- 7. Dramatic sweeping high-collar dark cape flaring behind (-X) ---
+egor_cape_mantle = revolve([
+    (0.0,   1.42),
+    (0.295, 1.42),
+    (0.280, 1.49),
+    (0.185, 1.54),
+    (0.115, 1.55),
+    (0.0,   1.55)
+], segs=20) | scale(0.84, 1.18, 1.0)
+  | cut(box(0.28, 0.26, 0.22, at=(0.22, 0.0, 1.49)))
+  | mat("M_EvilCape", color=(0.11, 0.06, 0.17), roughness=0.80)
+
+egor_cape = sheet([
+    [(-0.08, -0.27, 1.47), (-0.14, -0.18, 1.475), (-0.19, -0.09, 1.48), (-0.21, 0.0, 1.48), (-0.19, 0.09, 1.48), (-0.14, 0.18, 1.475), (-0.08, 0.27, 1.47)],
+    [(-0.18, -0.35, 1.24), (-0.25, -0.24, 1.235), (-0.31, -0.12, 1.23), (-0.33, 0.0, 1.22), (-0.31, 0.12, 1.23), (-0.25, 0.24, 1.235), (-0.18, 0.35, 1.24)],
+    [(-0.27, -0.43, 0.94), (-0.36, -0.30, 0.925), (-0.43, -0.15, 0.91), (-0.46, 0.0, 0.90), (-0.43, 0.15, 0.91), (-0.36, 0.30, 0.925), (-0.27, 0.43, 0.94)],
+    [(-0.35, -0.51, 0.62), (-0.46, -0.35, 0.595), (-0.55, -0.18, 0.57), (-0.59, 0.0, 0.56), (-0.55, 0.18, 0.57), (-0.46, 0.35, 0.595), (-0.35, 0.51, 0.62)],
+    [(-0.42, -0.58, 0.31), (-0.55, -0.40, 0.285), (-0.66, -0.20, 0.26), (-0.70, 0.0, 0.25), (-0.66, 0.20, 0.26), (-0.55, 0.40, 0.285), (-0.42, 0.58, 0.31)],
+    [(-0.49, -0.63, 0.09), (-0.63, -0.44, 0.075), (-0.75, -0.22, 0.06), (-0.80, 0.0, 0.05), (-0.75, 0.22, 0.06), (-0.63, 0.44, 0.075), (-0.49, 0.63, 0.09)]
+], t=0.042, closed=false) | mat("M_EvilCape", color=(0.11, 0.06, 0.17), roughness=0.80)
+
+# High dramatic overlord collar framing the head (open in front +X)
+egor_high_collar = sheet([
+    [(0.06, -0.155, 1.46), (-0.04, -0.175, 1.46), (-0.14, -0.10, 1.46), (-0.16, 0.0, 1.46), (-0.14, 0.10, 1.46), (-0.04, 0.175, 1.46), (0.06, 0.155, 1.46)],
+    [(0.05, -0.220, 1.63), (-0.07, -0.242, 1.64), (-0.21, -0.145, 1.65), (-0.24, 0.0, 1.66), (-0.21, 0.145, 1.65), (-0.07, 0.242, 1.64), (0.05, 0.220, 1.63)],
+    [(0.03, -0.275, 1.80), (-0.11, -0.310, 1.83), (-0.26, -0.185, 1.85), (-0.30, 0.0, 1.86), (-0.26, 0.185, 1.85), (-0.11, 0.310, 1.83), (0.03, 0.275, 1.80)]
+], t=0.034, closed=false) | mat("M_EvilCape", color=(0.11, 0.06, 0.17), roughness=0.80)
+
+# --- 8. Neck, head & comedic fierce villain face (+X) ---
+egor_neck = cyl(0.072, 0.15, segs=12, z0=1.45) | mat("M_EvilSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+
+egor_head = sphere(0.132, segs=18, rings=14) | scale(1.04, 0.94, 1.11) | move(0.012, 0.0, 1.655)
+  | add(box(0.078, 0.112, 0.064) | bevel(all, 0.022, 2) | move(0.064, 0.0, 1.568))
+  | mat("M_EvilSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+
+egor_nose = sphere(0.030, segs=10, rings=8) | scale(1.28, 0.80, 0.96) | move(0.148, 0.0, 1.648) | mat("M_EvilSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+egor_ear_l = sphere(0.030, segs=8, rings=6) | scale(0.60, 0.65, 1.15) | move(0.005, -0.128, 1.650) | mat("M_EvilSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+egor_ear_r = sphere(0.030, segs=8, rings=6) | scale(0.60, 0.65, 1.15) | move(0.005,  0.128, 1.650) | mat("M_EvilSkin", color=(0.84, 0.66, 0.52), roughness=0.72)
+
+# Glowing red-amber menacing eyes
+egor_eye_l = sphere(0.019, segs=10, rings=8) | scale(0.9, 1.25, 0.72) | rot(-14, 0, 0) | move(0.130, -0.047, 1.678) | mat("M_EvilEyes", color=(1.0, 0.28, 0.06), emissive=(1.0, 0.24, 0.04), roughness=0.22)
+egor_eye_r = sphere(0.019, segs=10, rings=8) | scale(0.9, 1.25, 0.72) | rot( 14, 0, 0) | move(0.130,  0.047, 1.678) | mat("M_EvilEyes", color=(1.0, 0.28, 0.06), emissive=(1.0, 0.24, 0.04), roughness=0.22)
+
+# Fierce V-angled thick eyebrows clearly visible below the raised crown
+egor_brow_l = box(0.036, 0.066, 0.022) | bevel(all, 0.004, 1) | rot(-28, 0, 0) | move(0.140, -0.046, 1.716) | mat("M_EvilEyes", color=(0.12, 0.04, 0.05), roughness=0.75)
+egor_brow_r = box(0.036, 0.066, 0.022) | bevel(all, 0.004, 1) | rot( 28, 0, 0) | move(0.140,  0.046, 1.716) | mat("M_EvilEyes", color=(0.12, 0.04, 0.05), roughness=0.75)
+
+# Wide smug asymmetrical grin
+egor_grin = tube([
+    (0.118, -0.048, 1.594),
+    (0.136, -0.012, 1.584),
+    (0.135,  0.024, 1.592),
+    (0.116,  0.058, 1.618)
+], r=0.009) | mat("M_EvilEyes", color=(0.12, 0.04, 0.05), roughness=0.75)
+
+# Tiny comedic villain goatee on chin
+egor_goatee = cone(0.024, 0.006, 0.058, segs=8) | rot(0, 165, 0) | move(0.104, 0.0, 1.546) | mat("M_EvilEyes", color=(0.12, 0.04, 0.05), roughness=0.80)
+
+# Swept-back dark hair peeking under the crown
+egor_hair = revolve([
+    (0.0,   1.730),
+    (0.136, 1.730),
+    (0.142, 1.765),
+    (0.128, 1.802),
+    (0.088, 1.822),
+    (0.0,   1.828)
+], segs=16) | scale(1.08, 0.96, 1.0) | move(-0.008, 0.0, 0.0)
+  | add(box(0.082, 0.22, 0.105) | bevel(all, 0.020, 1) | rot(0, 18, 0) | move(-0.102, 0.0, 1.698))
+  | mat("M_EvilEyes", color=(0.12, 0.04, 0.05), roughness=0.82)
+
+# --- 9. Tall spiky gold villain crown (raised off brows, peaking at Z ~ 2.03 m) ---
+egor_crown_band = pipe(0.134, 0.108, 0.068, segs=24) | scale(1.06, 0.98, 1.0) | move(0.004, 0.0, 1.792)
+  | add(torus(0.128, 0.015, segs=24, rings=8) | scale(1.06, 0.98, 1.0) | move(0.004, 0.0, 1.794))
+  | mat("M_EvilGold", color=(0.94, 0.72, 0.18), metallic=0.88, roughness=0.22)
+
+# 8 jagged crown spikes (front center spike tallest, peaking ~2.02 m)
+egor_crown_sp_0 = cone(0.036, 0.005, 0.195, segs=6) | move( 0.126,  0.000, 1.918) | mat("M_EvilGold", color=(0.94, 0.72, 0.18), metallic=0.88, roughness=0.22)
+egor_crown_sp_1 = cone(0.030, 0.005, 0.145, segs=6) | move( 0.090,  0.084, 1.893) | mat("M_EvilGold", color=(0.94, 0.72, 0.18), metallic=0.88, roughness=0.22)
+egor_crown_sp_2 = cone(0.030, 0.005, 0.145, segs=6) | move( 0.090, -0.084, 1.893) | mat("M_EvilGold", color=(0.94, 0.72, 0.18), metallic=0.88, roughness=0.22)
+egor_crown_sp_3 = cone(0.032, 0.005, 0.165, segs=6) | move( 0.004,  0.118, 1.903) | mat("M_EvilGold", color=(0.94, 0.72, 0.18), metallic=0.88, roughness=0.22)
+egor_crown_sp_4 = cone(0.032, 0.005, 0.165, segs=6) | move( 0.004, -0.118, 1.903) | mat("M_EvilGold", color=(0.94, 0.72, 0.18), metallic=0.88, roughness=0.22)
+egor_crown_sp_5 = cone(0.028, 0.005, 0.130, segs=6) | move(-0.084,  0.084, 1.885) | mat("M_EvilGold", color=(0.94, 0.72, 0.18), metallic=0.88, roughness=0.22)
+egor_crown_sp_6 = cone(0.028, 0.005, 0.130, segs=6) | move(-0.084, -0.084, 1.885) | mat("M_EvilGold", color=(0.94, 0.72, 0.18), metallic=0.88, roughness=0.22)
+egor_crown_sp_7 = cone(0.030, 0.005, 0.155, segs=6) | move(-0.120,  0.000, 1.898) | mat("M_EvilGold", color=(0.94, 0.72, 0.18), metallic=0.88, roughness=0.22)
+
+# Little finial orb atop the tall front spike
+egor_crown_orb = sphere(0.014, segs=10, rings=8, at=(0.126, 0.0, 2.012)) | mat("M_EvilGold", color=(0.94, 0.72, 0.18), metallic=0.88, roughness=0.22)
